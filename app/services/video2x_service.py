@@ -12,6 +12,9 @@ from app.models.video import ProcessingOptions, TaskProgress, TaskResult
 from app.services.ffmpeg_service import FFmpegService
 
 
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+
+
 class Video2XService:
     """Service quản lý tiến trình thực thi Video2X và stream log/tiến độ thời gian thực."""
 
@@ -21,7 +24,7 @@ class Video2XService:
         elif os.path.exists("/kaggle/working"):
             self.output_dir = pathlib.Path("/kaggle/working/output")
         else:
-            self.output_dir = pathlib.Path("./workspace/output")
+            self.output_dir = PROJECT_ROOT / "workspace" / "output"
             
         self.output_dir.mkdir(parents=True, exist_ok=True)
 

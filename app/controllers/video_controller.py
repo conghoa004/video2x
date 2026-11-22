@@ -3,7 +3,7 @@ import mimetypes
 import aiofiles
 import pathlib
 from typing import Optional
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Query
+from fastapi import APIRouter, UploadFile, File, HTTPException, Query
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -12,12 +12,15 @@ from app.services.ffmpeg_service import FFmpegService
 
 router = APIRouter(prefix="/api/video", tags=["Video"])
 
+# Đường dẫn thư mục gốc của dự án
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+
 if os.path.exists("/kaggle/working"):
     INPUT_DIR = pathlib.Path("/kaggle/working/input")
     OUTPUT_DIR = pathlib.Path("/kaggle/working/output")
 else:
-    INPUT_DIR = pathlib.Path("./workspace/input")
-    OUTPUT_DIR = pathlib.Path("./workspace/output")
+    INPUT_DIR = PROJECT_ROOT / "workspace" / "input"
+    OUTPUT_DIR = PROJECT_ROOT / "workspace" / "output"
 
 INPUT_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -27,20 +30,29 @@ class ProbeRequest(BaseModel):
     filepath: str
 
 
-@router.post("/upload", response_model=VideoMetadata)
+@router.post("/upload")
 async def upload_video(file: UploadFile = File(...)):
     """Tiếp nhận tải lên file video từ máy người dùng và lưu vào thư mục input."""
     if not file.filename:
         raise HTTPException(status_code=400, detail="Tên file không hợp lệ.")
 
+    INPUT_DIR.mkdir(parents=True, exist_ok=True)
     dest_path = INPUT_DIR / file.filename
 
-    async with aiofiles.open(dest_path, "wb") as out_file:
-        while content := await file.read(1024 * 1024):  # 1MB buffer
-            await out_file.write(content)
+    try:
+        async with aiofiles.open(dest_path, "wb") as out_file:
+            while content := await file.read(1024 * 1024):  # 1MB chunk buffer
+                await out_file.write(content)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Lỗi khi lưu file: {str(e)}")
 
     meta = FFmpegService.get_metadata(str(dest_path))
-    return meta
+    meta_dict = meta.model_dump()
+    return {
+        "status": "success",
+        "metadata": meta_dict,
+        **meta_dict
+    }
 
 
 @router.post("/probe", response_model=VideoMetadata)

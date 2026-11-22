@@ -194,22 +194,31 @@ function setupDropzone() {
 
     if (!dropzone || !fileInput) return;
 
-    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("click", (e) => e.stopPropagation());
+
+    dropzone.addEventListener("click", (e) => {
+        if (e.target !== fileInput) {
+            fileInput.click();
+        }
+    });
 
     dropzone.addEventListener("dragover", (e) => {
         e.preventDefault();
+        e.stopPropagation();
         dropzone.classList.add("border-accent-500", "bg-accent-500/10");
     });
 
     dropzone.addEventListener("dragleave", (e) => {
         e.preventDefault();
+        e.stopPropagation();
         dropzone.classList.remove("border-accent-500", "bg-accent-500/10");
     });
 
     dropzone.addEventListener("drop", (e) => {
         e.preventDefault();
+        e.stopPropagation();
         dropzone.classList.remove("border-accent-500", "bg-accent-500/10");
-        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
             uploadFile(e.dataTransfer.files[0]);
         }
     });
@@ -217,11 +226,16 @@ function setupDropzone() {
 
 function handleFileSelect(e) {
     if (e.target.files && e.target.files.length > 0) {
-        uploadFile(e.target.files[0]);
+        const file = e.target.files[0];
+        uploadFile(file);
     }
+    // Reset để nếu chọn lại cùng 1 file vẫn kích hoạt onchange
+    e.target.value = "";
 }
 
 function uploadFile(file) {
+    if (!file) return;
+
     const progressContainer = document.getElementById("upload-progress-container");
     const progressBar = document.getElementById("upload-progress-bar");
     const filenameLabel = document.getElementById("upload-filename");
@@ -249,16 +263,29 @@ function uploadFile(file) {
     xhr.onload = () => {
         progressContainer.classList.add("hidden");
         if (xhr.status === 200) {
-            const res = JSON.parse(xhr.responseText);
-            displayVideoMetadata(res.metadata);
+            try {
+                const res = JSON.parse(xhr.responseText);
+                const meta = res.metadata || res;
+                displayVideoMetadata(meta);
+            } catch (err) {
+                alert("Lỗi đọc dữ liệu video từ phản hồi máy chủ: " + err.message);
+            }
+        } else if (xhr.status === 401) {
+            alert("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!");
+            window.location.href = "/login";
         } else {
-            alert("Lỗi tải video: " + xhr.responseText);
+            let msg = xhr.responseText;
+            try {
+                const errObj = JSON.parse(xhr.responseText);
+                msg = errObj.detail || msg;
+            } catch (_) {}
+            alert("Lỗi tải video lên: " + msg);
         }
     };
 
     xhr.onerror = () => {
         progressContainer.classList.add("hidden");
-        alert("Lỗi kết nối khi tải video lên!");
+        alert("Lỗi kết nối mạng khi tải video lên máy chủ!");
     };
 
     xhr.send(formData);
@@ -292,18 +319,22 @@ async function probeVideoPath() {
 }
 
 function displayVideoMetadata(meta) {
-    selectedFilePath = meta.filepath;
-    selectedFileName = meta.filename;
+    if (!meta) {
+        console.error("displayVideoMetadata called with null or undefined meta");
+        return;
+    }
+    selectedFilePath = meta.filepath || "";
+    selectedFileName = meta.filename || "";
 
     const card = document.getElementById("video-meta-card");
-    document.getElementById("meta-filename").innerText = meta.filename;
-    document.getElementById("meta-filepath").innerText = meta.filepath;
-    document.getElementById("meta-res").innerText = meta.resolution;
-    document.getElementById("meta-fps").innerText = meta.fps;
-    document.getElementById("meta-dur").innerText = meta.duration;
-    document.getElementById("meta-size").innerText = meta.size_mb + " MB";
+    document.getElementById("meta-filename").innerText = meta.filename || "video.mp4";
+    document.getElementById("meta-filepath").innerText = meta.filepath || "";
+    document.getElementById("meta-res").innerText = meta.resolution || "Không xác định";
+    document.getElementById("meta-fps").innerText = meta.fps || "N/A";
+    document.getElementById("meta-dur").innerText = meta.duration || "N/A";
+    document.getElementById("meta-size").innerText = (meta.size_mb || 0) + " MB";
     card.classList.remove("hidden");
-    appendTerminalLog(`[Đầu vào] Đã chọn video: ${meta.filename} (${meta.resolution}, ${meta.fps})`);
+    appendTerminalLog(`[Đầu vào] Đã chọn video: ${meta.filename} (${meta.resolution || 'N/A'}, ${meta.fps || 'N/A'})`);
 }
 
 function clearSelectedVideo() {
@@ -444,6 +475,7 @@ function updateProgressUI(p) {
 
 function appendTerminalLog(text) {
     const logsEl = document.getElementById("terminal-logs");
+    if (!logsEl) return;
     const p = document.createElement("p");
     p.textContent = text;
     logsEl.appendChild(p);
@@ -454,11 +486,13 @@ function appendTerminalLog(text) {
 }
 
 function clearLogs() {
-    document.getElementById("terminal-logs").innerHTML = "";
+    const logsEl = document.getElementById("terminal-logs");
+    if (logsEl) logsEl.innerHTML = "";
 }
 
 function copyLogs() {
     const logsEl = document.getElementById("terminal-logs");
+    if (!logsEl) return;
     const text = logsEl.innerText;
     navigator.clipboard.writeText(text).then(() => {
         const textSpan = document.getElementById("copy-log-text");
@@ -473,6 +507,7 @@ function toggleAutoScroll() {
     autoScrollLogs = !autoScrollLogs;
     const btn = document.getElementById("btn-toggle-scroll");
     const dot = document.getElementById("scroll-dot");
+    if (!btn || !dot) return;
     if (autoScrollLogs) {
         btn.querySelector("span:last-child").innerText = "Tự cuộn: BẬT";
         dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
