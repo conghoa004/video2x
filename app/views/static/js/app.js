@@ -9,7 +9,6 @@ let selectedFileName = "";
 let outputFileName = "";
 let currentTaskMode = "realesrgan";
 let currentScale = 4;
-let currentRifeMul = 2;
 let sseEventSource = null;
 let autoScrollLogs = true;
 let currentPlayerTab = "output";
@@ -137,7 +136,7 @@ function applyPreset(preset) {
         document.getElementById("encoder-preset").value = "slow";
         document.getElementById("encoder-crf").value = 18;
         updateCrfLabel(18);
-        appendTerminalLog("[Preset] Đã áp dụng cấu hình: Anime 4K (Real-ESRGAN v3 + 4x + CRF 18)");
+        appendTerminalLog("[Preset] Đã áp dụng: Anime 4K (Real-ESRGAN v3 + 4x + CRF 18)");
     } else if (preset === "anime_fast") {
         selectTaskMode("libplacebo");
         document.getElementById("anime4k-shader").value = "anime4k-v4-a";
@@ -145,7 +144,7 @@ function applyPreset(preset) {
         document.getElementById("encoder-preset").value = "fast";
         document.getElementById("encoder-crf").value = 18;
         updateCrfLabel(18);
-        appendTerminalLog("[Preset] Đã áp dụng cấu hình: Anime Siêu Tốc (Anime4K Shaders)");
+        appendTerminalLog("[Preset] Đã áp dụng: Anime Siêu Tốc (Anime4K GLSL Shaders)");
     } else if (preset === "real_life") {
         selectTaskMode("realesrgan");
         document.getElementById("realesrgan-model").value = "realesrgan-plus";
@@ -154,16 +153,16 @@ function applyPreset(preset) {
         document.getElementById("encoder-preset").value = "slow";
         document.getElementById("encoder-crf").value = 16;
         updateCrfLabel(16);
-        appendTerminalLog("[Preset] Đã áp dụng cấu hình: Đời Thực 4K (Real-ESRGAN Plus + 4x + CRF 16)");
-    } else if (preset === "rife_60fps") {
-        selectTaskMode("rife");
-        document.getElementById("rife-model").value = "rife-v4.6";
-        setRifeMul(2);
+        appendTerminalLog("[Preset] Đã áp dụng: Đời Thực 4K (Real-ESRGAN Plus + 4x + CRF 16)");
+    } else if (preset === "anime_2x") {
+        selectTaskMode("realesrgan");
+        document.getElementById("realesrgan-model").value = "realesr-animevideov3";
+        setScale(2);
         document.getElementById("encoder-codec").value = "libx264";
         document.getElementById("encoder-preset").value = "medium";
         document.getElementById("encoder-crf").value = 18;
         updateCrfLabel(18);
-        appendTerminalLog("[Preset] Đã áp dụng cấu hình: Tăng 60 FPS Mượt (RIFE v4.6 Optical Flow)");
+        appendTerminalLog("[Preset] Đã áp dụng: Anime 2x (Real-ESRGAN v3 + 2x + CRF 18)");
     }
 }
 
@@ -199,76 +198,77 @@ function setupDropzone() {
 
     dropzone.addEventListener("dragover", (e) => {
         e.preventDefault();
-        dropzone.classList.add("border-accent-500", "bg-slate-900/90", "scale-[1.01]");
+        dropzone.classList.add("border-accent-500", "bg-accent-500/10");
     });
 
-    dropzone.addEventListener("dragleave", () => {
-        dropzone.classList.remove("border-accent-500", "bg-slate-900/90", "scale-[1.01]");
+    dropzone.addEventListener("dragleave", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("border-accent-500", "bg-accent-500/10");
     });
 
     dropzone.addEventListener("drop", (e) => {
         e.preventDefault();
-        dropzone.classList.remove("border-accent-500", "bg-slate-900/90", "scale-[1.01]");
-        if (e.dataTransfer.files.length > 0) {
+        dropzone.classList.remove("border-accent-500", "bg-accent-500/10");
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
             uploadFile(e.dataTransfer.files[0]);
         }
     });
 }
 
 function handleFileSelect(e) {
-    if (e.target.files.length > 0) {
+    if (e.target.files && e.target.files.length > 0) {
         uploadFile(e.target.files[0]);
     }
 }
 
 function uploadFile(file) {
-    const container = document.getElementById("upload-progress-container");
-    const bar = document.getElementById("upload-progress-bar");
-    const percentText = document.getElementById("upload-percent");
-    const filenameText = document.getElementById("upload-filename");
+    const progressContainer = document.getElementById("upload-progress-container");
+    const progressBar = document.getElementById("upload-progress-bar");
+    const filenameLabel = document.getElementById("upload-filename");
+    const percentLabel = document.getElementById("upload-percent");
 
-    container.classList.remove("hidden");
-    filenameText.innerText = file.name;
-    bar.style.width = "0%";
-    percentText.innerText = "0%";
+    filenameLabel.innerText = file.name;
+    progressContainer.classList.remove("hidden");
+    progressBar.style.width = "0%";
+    percentLabel.innerText = "0%";
 
-    const xhr = new XMLHttpRequest();
     const formData = new FormData();
     formData.append("file", file);
 
-    xhr.upload.addEventListener("progress", (e) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/video/upload", true);
+
+    xhr.upload.onprogress = (e) => {
         if (e.lengthComputable) {
-            const p = Math.round((e.loaded / e.total) * 100);
-            bar.style.width = p + "%";
-            percentText.innerText = p + "%";
+            const pct = Math.round((e.loaded / e.total) * 100);
+            progressBar.style.width = pct + "%";
+            percentLabel.innerText = pct + "%";
         }
-    });
+    };
 
     xhr.onload = () => {
+        progressContainer.classList.add("hidden");
         if (xhr.status === 200) {
-            const data = JSON.parse(xhr.responseText);
-            displaySelectedVideo(data);
-            setTimeout(() => container.classList.add("hidden"), 1000);
+            const res = JSON.parse(xhr.responseText);
+            displayVideoMetadata(res.metadata);
         } else {
-            alert("Lỗi khi tải file lên: " + xhr.responseText);
-            container.classList.add("hidden");
+            alert("Lỗi tải video: " + xhr.responseText);
         }
     };
 
     xhr.onerror = () => {
-        alert("Lỗi kết nối khi tải file.");
-        container.classList.add("hidden");
+        progressContainer.classList.add("hidden");
+        alert("Lỗi kết nối khi tải video lên!");
     };
 
-    xhr.open("POST", "/api/video/upload");
     xhr.send(formData);
 }
 
 async function probeVideoPath() {
-    const input = document.getElementById("dataset-filepath-input");
-    const path = input.value.trim();
+    const pathInput = document.getElementById("dataset-filepath-input");
+    const path = pathInput.value.trim();
     if (!path) {
-        alert("Vui lòng nhập đường dẫn file video!");
+        alert("Vui lòng nhập đường dẫn video!");
         return;
     }
 
@@ -278,21 +278,23 @@ async function probeVideoPath() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ filepath: path })
         });
+
         if (res.ok) {
-            const data = await res.json();
-            displaySelectedVideo(data);
+            const meta = await res.json();
+            displayVideoMetadata(meta);
         } else {
             const err = await res.json();
-            alert("Không tìm thấy file: " + (err.detail || ""));
+            alert("Không thể phân tích video: " + (err.detail || "File không tồn tại"));
         }
     } catch (e) {
-        alert("Lỗi khi kiểm tra đường dẫn: " + e);
+        alert("Lỗi kiểm tra đường dẫn: " + e);
     }
 }
 
-function displaySelectedVideo(meta) {
+function displayVideoMetadata(meta) {
     selectedFilePath = meta.filepath;
     selectedFileName = meta.filename;
+
     const card = document.getElementById("video-meta-card");
     document.getElementById("meta-filename").innerText = meta.filename;
     document.getElementById("meta-filepath").innerText = meta.filepath;
@@ -301,7 +303,6 @@ function displaySelectedVideo(meta) {
     document.getElementById("meta-dur").innerText = meta.duration;
     document.getElementById("meta-size").innerText = meta.size_mb + " MB";
     card.classList.remove("hidden");
-    lucide.createIcons();
     appendTerminalLog(`[Đầu vào] Đã chọn video: ${meta.filename} (${meta.resolution}, ${meta.fps})`);
 }
 
@@ -314,7 +315,8 @@ function clearSelectedVideo() {
 }
 
 function previewSourceVideo() {
-    if (!selectedFilePath) return;
+    if (!selectedFileName && !selectedFilePath) return;
+
     const player = document.getElementById("result-video-player");
     const placeholder = document.getElementById("video-placeholder");
     const streamUrl = `/api/video/stream/${encodeURIComponent(selectedFileName)}?type=input&path=${encodeURIComponent(selectedFilePath)}`;
@@ -330,11 +332,12 @@ function previewSourceVideo() {
 // ==========================================
 function selectTaskMode(mode) {
     currentTaskMode = mode;
-    const modes = ["realesrgan", "libplacebo", "rife"];
+    const modes = ["realesrgan", "libplacebo"];
 
     modes.forEach((m) => {
         const btn = document.getElementById(`mode-btn-${m}`);
         const group = document.getElementById(`group-${m}`);
+        if (!btn || !group) return;
         if (m === mode) {
             btn.className = "py-2.5 rounded-lg bg-accent-600 text-white transition text-center flex flex-col items-center shadow-sm";
             group.classList.remove("hidden");
@@ -357,17 +360,6 @@ function setScale(val) {
     });
 }
 
-function setRifeMul(val) {
-    currentRifeMul = val;
-    document.querySelectorAll(".rife-mul-btn").forEach((b) => {
-        if (parseInt(b.dataset.mul) === val) {
-            b.className = "rife-mul-btn py-2 rounded-xl border border-accent-500 bg-accent-600/20 text-xs font-bold text-accent-400";
-        } else {
-            b.className = "rife-mul-btn py-2 rounded-xl border border-slate-800 bg-slate-950 text-xs font-semibold text-slate-300";
-        }
-    });
-}
-
 function updateCrfLabel(val) {
     const badge = document.getElementById("crf-value-badge");
     let label = "Đẹp chuẩn";
@@ -378,18 +370,17 @@ function updateCrfLabel(val) {
 
 function toggleAccordion(id) {
     const el = document.getElementById(id);
-    const icon = document.getElementById(`accordion-icon-${id}`);
-    if (el.classList.contains("hidden")) {
-        el.classList.remove("hidden");
-        icon.classList.add("rotate-180");
-    } else {
-        el.classList.add("hidden");
-        icon.classList.remove("rotate-180");
+    const icon = document.getElementById("accordion-icon-" + id);
+    if (el) {
+        el.classList.toggle("hidden");
+        if (icon) {
+            icon.classList.toggle("rotate-180");
+        }
     }
 }
 
 // ==========================================
-// 5. TIẾN TRÌNH & SERVER-SENT EVENTS (SSE)
+// 5. SERVER-SENT EVENTS (SSE) & TIẾN TRÌNH
 // ==========================================
 function connectSSE() {
     if (sseEventSource) {
@@ -397,6 +388,10 @@ function connectSSE() {
     }
 
     sseEventSource = new EventSource("/api/tasks/stream");
+
+    sseEventSource.onopen = () => {
+        console.log("SSE connected!");
+    };
 
     sseEventSource.addEventListener("progress", (e) => {
         const p = JSON.parse(e.data);
@@ -417,7 +412,7 @@ function connectSSE() {
         if (e.data) {
             try {
                 const err = JSON.parse(e.data);
-                appendTerminalLog("❌ Lỗi: " + (err.message || "Tiến trình thất bại"));
+                appendTerminalLog("[Lỗi] " + (err.message || "Tiến trình thất bại"));
                 setProcessingState(false);
                 const banner = document.getElementById("status-banner");
                 banner.className = "mt-4 p-3.5 rounded-xl bg-red-950/40 border border-red-900/60 text-xs text-red-300 flex items-center space-x-2.5";
@@ -496,18 +491,16 @@ async function startProcessing() {
     const payload = {
         input_file: selectedFilePath,
         task_mode: currentTaskMode,
-        realesrgan_model: document.getElementById("realesrgan-model").value,
+        realesrgan_model: document.getElementById("realesrgan-model") ? document.getElementById("realesrgan-model").value : "realesr-animevideov3",
         scale_factor: currentScale,
-        shader_name: document.getElementById("anime4k-shader").value,
-        target_width: parseInt(document.getElementById("target-width").value) || 0,
-        target_height: parseInt(document.getElementById("target-height").value) || 0,
-        rife_model: document.getElementById("rife-model").value,
-        frame_rate_mul: currentRifeMul,
-        codec: document.getElementById("encoder-codec").value,
-        preset: document.getElementById("encoder-preset").value,
-        crf: parseInt(document.getElementById("encoder-crf").value) || 18,
-        pixfmt: document.getElementById("encoder-pixfmt").value,
-        bitrate: parseInt(document.getElementById("encoder-bitrate").value) || 0
+        shader_name: document.getElementById("anime4k-shader") ? document.getElementById("anime4k-shader").value : "anime4k-v4-a",
+        target_width: parseInt(document.getElementById("target-width") ? document.getElementById("target-width").value : 0) || 0,
+        target_height: parseInt(document.getElementById("target-height") ? document.getElementById("target-height").value : 0) || 0,
+        codec: document.getElementById("encoder-codec") ? document.getElementById("encoder-codec").value : "libx264",
+        preset: document.getElementById("encoder-preset") ? document.getElementById("encoder-preset").value : "slow",
+        crf: parseInt(document.getElementById("encoder-crf") ? document.getElementById("encoder-crf").value : 18) || 18,
+        pixfmt: document.getElementById("encoder-pixfmt") ? document.getElementById("encoder-pixfmt").value : "yuv420p",
+        bitrate: parseInt(document.getElementById("encoder-bitrate") ? document.getElementById("encoder-bitrate").value : 0) || 0
     };
 
     try {
@@ -541,42 +534,49 @@ async function abortProcessing() {
 function setProcessingState(running) {
     const btnStart = document.getElementById("btn-start");
     const btnAbort = document.getElementById("btn-abort");
-    const headerPill = document.getElementById("badge-status-pill");
-    const headerStatus = document.getElementById("header-status-text");
+    const pill = document.getElementById("badge-status-pill");
+    const pillText = document.getElementById("header-status-text");
 
     if (running) {
         btnStart.disabled = true;
-        btnStart.className = "flex-1 py-4 px-6 rounded-2xl bg-slate-800 text-slate-500 font-bold text-sm cursor-not-allowed flex items-center justify-center space-x-2";
+        btnStart.classList.add("opacity-50", "cursor-not-allowed");
         btnAbort.disabled = false;
-        btnAbort.className = "py-4 px-6 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm flex items-center justify-center space-x-2 shadow-lg shadow-red-500/25 transition cursor-pointer shrink-0";
-        if (headerPill && headerStatus) {
-            headerPill.className = "hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-accent-950/40 border border-accent-800/60 text-accent-300";
-            headerStatus.innerText = "Đang xử lý...";
+        btnAbort.classList.remove("bg-slate-800", "text-slate-500", "cursor-not-allowed");
+        btnAbort.classList.add("bg-rose-600", "text-white", "hover:bg-rose-500");
+
+        if (pill) {
+            pill.className = "hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-accent-950/40 border border-accent-800/60 text-accent-300";
         }
     } else {
         btnStart.disabled = false;
-        btnStart.className = "flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-brand-600 via-accent-600 to-accent-500 hover:from-brand-500 hover:to-accent-400 text-white font-extrabold text-sm shadow-xl shadow-brand-500/20 flex items-center justify-center space-x-2.5 transition-all duration-200 active:scale-[0.98]";
+        btnStart.classList.remove("opacity-50", "cursor-not-allowed");
         btnAbort.disabled = true;
         btnAbort.className = "py-4 px-6 rounded-2xl bg-slate-800 text-slate-500 font-bold text-sm flex items-center justify-center space-x-2 transition cursor-not-allowed shrink-0";
-        if (headerPill && headerStatus) {
-            headerPill.className = "hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-emerald-300";
-            headerStatus.innerText = "Sẵn sàng";
+
+        if (pill) {
+            pill.className = "hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-emerald-300";
+            if (pillText) pillText.innerText = "Sẵn sàng";
         }
     }
 }
 
 function onTaskComplete(res) {
     setProcessingState(false);
-    document.getElementById("main-progress-bar").style.width = "100%";
-    document.getElementById("progress-percent-badge").innerText = "100%";
 
-    const banner = document.getElementById("status-banner");
-    banner.className = "mt-4 p-3.5 rounded-xl bg-brand-950/40 border border-brand-900/60 text-xs text-brand-300 flex items-center space-x-2.5";
-    document.getElementById("status-banner-text").innerText = `🎉 Xử lý hoàn tất trong ${res.duration_seconds}s!`;
+    if (!res.success) {
+        const banner = document.getElementById("status-banner");
+        banner.className = "mt-4 p-3.5 rounded-xl bg-red-950/40 border border-red-900/60 text-xs text-red-300 flex items-center space-x-2.5";
+        document.getElementById("status-banner-text").innerText = `Thất bại: ${res.message}`;
+        return;
+    }
 
     outputFileName = res.output_filename;
 
-    // Show Player Tab Selector
+    const banner = document.getElementById("status-banner");
+    banner.className = "mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-900/60 text-xs text-emerald-300 flex items-center space-x-2.5";
+    document.getElementById("status-banner-text").innerText = `Xử lý hoàn tất trong ${res.duration_seconds}s!`;
+
+    // Tabs
     const tabGroup = document.getElementById("player-tab-group");
     if (tabGroup) tabGroup.classList.remove("hidden");
 
@@ -597,8 +597,6 @@ function onTaskComplete(res) {
         document.getElementById("cmp-after").innerText = `${res.output_meta.resolution} • ${res.output_meta.fps} • ${res.output_meta.size_mb} MB`;
         compCard.classList.remove("hidden");
     }
-
-    lucide.createIcons();
 }
 
 function switchPlayerTab(tab) {
@@ -648,7 +646,6 @@ function setupKeyboardShortcuts() {
 function openSystemModal() {
     fetchGpuStatus();
     document.getElementById("system-modal").classList.remove("hidden");
-    lucide.createIcons();
 }
 
 function closeSystemModal() {
@@ -657,7 +654,6 @@ function closeSystemModal() {
 
 function openHelpModal() {
     document.getElementById("help-modal").classList.remove("hidden");
-    lucide.createIcons();
 }
 
 function closeHelpModal() {

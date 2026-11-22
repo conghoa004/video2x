@@ -19,12 +19,12 @@ class VideoMetadata(BaseModel):
 
 
 class ProcessingOptions(BaseModel):
-    """Tham số cấu hình xử lý video với Video2X."""
+    """Tham số cấu hình xử lý video Super-Resolution với Video2X."""
     # Nguồn video
     input_file: str = Field(..., description="Đường dẫn file video đầu vào")
     
-    # Chế độ xử lý: 'realesrgan', 'libplacebo', 'rife'
-    task_mode: str = Field(default="realesrgan", description="Chế độ xử lý: realesrgan | libplacebo | rife")
+    # Chế độ xử lý: 'realesrgan', 'libplacebo'
+    task_mode: str = Field(default="realesrgan", description="Chế độ xử lý: realesrgan | libplacebo")
     
     # Real-ESRGAN options
     realesrgan_model: str = Field(default="realesr-animevideov3", description="Mô hình Real-ESRGAN")
@@ -35,9 +35,9 @@ class ProcessingOptions(BaseModel):
     target_width: int = Field(default=0, ge=0, description="Chiều rộng xuất ra (0 = auto)")
     target_height: int = Field(default=0, ge=0, description="Chiều cao xuất ra (0 = auto)")
     
-    # RIFE (Frame interpolation) options
-    rife_model: str = Field(default="rife-v4.6", description="Mô hình RIFE")
-    frame_rate_mul: int = Field(default=2, ge=2, le=4, description="Hệ số nhân FPS (2 hoặc 4)")
+    # RIFE (Frame interpolation) options - đã loại bỏ trên giao diện, giữ tùy chọn tương thích
+    rife_model: Optional[str] = Field(default="rife-v4.6", description="Mô hình RIFE (không bắt buộc)")
+    frame_rate_mul: Optional[int] = Field(default=2, ge=2, le=4, description="Hệ số nhân FPS (không bắt buộc)")
     
     # Cấu hình FFmpeg Encoder
     codec: str = Field(default="libx264", description="Bộ mã hóa: libx264 | h264_nvenc | libx265")

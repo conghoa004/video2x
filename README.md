@@ -10,10 +10,10 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 <p align="center">
-  <b>Trạm xử lý, nâng cấp độ phân giải và làm mượt video bằng Trí Tuệ Nhân Tạo (AI Super-Resolution & Optical Flow Frame Interpolation)</b>
+  <b>Trạm xử lý, nâng cấp và phóng to độ phân giải video bằng Trí Tuệ Nhân Tạo (AI Super-Resolution)</b>
 </p>
 <p align="center">
-  Giao diện Web hiện đại viết bằng <b>FastAPI</b>, <b>TailwindCSS</b> và <b>Lucide Icons</b> cho công cụ dòng lệnh C++ native <b>Video2X v6.2.0</b>.
+  Giao diện Web hiện đại viết bằng <b>FastAPI</b>, <b>TailwindCSS</b> và <b>Font Awesome</b> cho công cụ dòng lệnh C++ native <b>Video2X v6.2.0</b>.
 </p>
 
 [Tính Năng](#-tính-năng-nổi-bật) • [Mô Hình AI](#-bảng-so-sánh--lựa-chọn-mô-hình-ai) • [Cài Đặt Cục Bộ](#-cài-đặt-và-khởi-chạy-cục-bộ) • [Chạy Trên Kaggle/Colab](#-chạy-trên-cloud-kaggle--google-colab) • [Cấu Trúc](#-cấu-trúc-dự-án) • [Xử Lý Sự Cố](#-xử-lý-sự-cố-thường-gặp)
@@ -26,7 +26,7 @@
 
 **Video2X AI Studio Web UI** cung cấp giao diện trực quan, thân thiện trên trình duyệt để thay thế việc phải gõ các câu lệnh terminal phức tạp của `video2x`. 
 
-Ứng dụng tích hợp sâu với **Video2X v6.2.0 (C++ native)**, **FFmpeg 7** và **Vulkan Graphics API**, cho phép người dùng dễ dàng phóng to video từ 480p/720p lên **1080p, 2K, 4K** hoặc nội suy tăng FPS từ **24/30 FPS lên 60/120 FPS** mượt mà trên cả máy tính cá nhân (Windows, Linux) lẫn nền tảng điện toán đám mây GPU miễn phí (Kaggle, Google Colab).
+Ứng dụng tích hợp sâu với **Video2X v6.2.0 (C++ native)**, **FFmpeg 7** và **Vulkan Graphics API**, cho phép người dùng dễ dàng phóng to video từ 480p/720p lên **1080p, 2K, 4K** sắc nét trên cả máy tính cá nhân (Windows, Linux) lẫn nền tảng điện toán đám mây GPU miễn phí (Kaggle, Google Colab).
 
 > [!NOTE]
 > Ứng dụng là tầng giao diện điều khiển (Frontend + Backend Orchestrator) và không đóng gói sẵn binary của Video2X, FFmpeg hay driver GPU. Video2X CLI và FFmpeg cần được cài đặt trên môi trường máy chủ lưu trữ.
@@ -35,16 +35,15 @@
 
 ## ✨ Tính năng nổi bật
 
-### 🧠 Bộ xử lý AI đa dạng & Mạnh mẽ
+### 🧠 Bộ xử lý AI Super-Resolution Đa dạng & Mạnh mẽ
 - **Real-ESRGAN (Deep Learning)**: Tái tạo chi tiết sắc nét cho Anime, hoạt hình 2D và cảnh quay đời thực với hệ số phóng to linh hoạt **2x, 3x, 4x**.
 - **Anime4K (libplacebo GLSL Shaders)**: Upscale video hoạt hình thời gian thực với tốc độ siêu tốc, hỗ trợ tùy chỉnh độ phân giải xuất ra theo ý muốn.
-- **RIFE (Optical Flow Frame Interpolation)**: Tăng độ mượt của chuyển động bằng thuật toán suy đoán khung hình trung gian (nâng 2x lên **60 FPS** hoặc 4x lên **120 FPS**).
 
 ### ⚡ Cấu hình nhanh 1-Click (Quick Presets)
-- ✨ **Anime 4K (Nét Cao)**: Tự động kích hoạt `realesrgan-plus-anime` ở mức scale 4x kèm CRF tối ưu.
+- 🎨 **Anime 4K (Nét Cao)**: Tự động kích hoạt `realesrgan-plus-anime` ở mức scale 4x kèm CRF tối ưu.
 - ⚡ **Anime Siêu Tốc**: Chuyển ngay sang `libplacebo` với shader Anime4K v4 để xử lý nhanh nhất.
 - 🎬 **Đời Thực 4K**: Áp dụng mô hình `realesrgan-plus` chuyên biệt khử nhiễu và làm nét phim người thật/phong cảnh.
-- 🚀 **Tăng 60 FPS Mượt**: Thiết lập mô hình `rife-v4.6` nhân đôi tốc độ khung hình.
+- ⏩ **Anime 2x Nhanh**: Phóng to nhẹ nhàng 2x tiết kiệm thời gian và tài nguyên phần cứng.
 
 ### 🎛️ Nạp video linh hoạt & Kiểm tra thông số tự động
 - **Kéo & Thả (Drag & Drop)**: Tải video trực tiếp từ máy khách thông qua giao diện trình duyệt với thanh tiến trình tải lên dạng chunked.
@@ -68,13 +67,11 @@
 
 | Bộ xử lý (`processor`) | Mô hình / Shader | Tỷ lệ phóng | Thích hợp nhất cho | Đặc điểm & Đánh giá |
 | :--- | :--- | :---: | :--- | :--- |
-| **`realesrgan`** | `realesr-animevideov3` | **2x, 3x, 4x** | Hoạt hình, Anime, Clip 2D | ⚡ Tốc độ xử lý nhanh, khung hình ổn định, chuyển động mượt mà (Rất khuyên dùng) |
+| **`realesrgan`** | `realesr-animevideov3` | **2x, 3x, 4x** | Hoạt hình, Anime, Clip 2D | ⚡ Tốc độ xử lý nhanh, khung hình ổn định, chi tiết mượt mà (Rất khuyên dùng) |
 | **`realesrgan`** | `realesrgan-plus-anime` | **4x** | Anime độ phân giải cao | 🎨 Độ sắc nét và chi tiết đường viền cực cao (tốn nhiều thời gian xử lý hơn) |
 | **`realesrgan`** | `realesrgan-plus` | **4x** | Phim người đóng, phong cảnh đời thực | 📷 Tái tạo cấu trúc bề mặt, khử nhiễu nén video thực tế |
 | **`libplacebo`** | `anime4k-v4-a` / `b` / `c` | **Tùy biến** | Anime từ 480p đến 1080p | 🚀 Chạy bằng GPU shader trực tiếp, tốc độ siêu nhanh (nhanh gấp nhiều lần Real-ESRGAN) |
 | **`libplacebo`** | `anime4k-v4.1-gan` | **Tùy biến** | Anime cần phục hồi chi tiết | 🌟 Chất lượng shader tối đa của Anime4K |
-| **`rife`** | `rife-v4.6` | **2x, 4x (FPS)** | Mọi thể loại video | 🏃 Nội suy chuyển động tân tiến nhất, tăng từ 24/30 FPS lên 60/120 FPS |
-| **`rife`** | `rife-anime` | **2x, 4x (FPS)** | Anime có hoạt họa chuyển cảnh vẽ tay | 🎯 Tối ưu riêng để không bị biến dạng nét vẽ hoạt hình |
 
 ---
 

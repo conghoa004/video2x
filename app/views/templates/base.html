@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Video2X AI Studio — Trạm Xử Lý Video AI Chuyên Nghiệp{% endblock %}</title>
+    <title>{% block title %}Video2X AI Studio — Trạm Phóng To & Nâng Cấp Video AI Chuyên Nghiệp{% endblock %}</title>
     
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,8 +45,8 @@
         }
     </script>
 
-    <!-- Official Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Font Awesome 6 Free (Official Standard Icon Library via Cloudflare CDNJS & jsDelivr Fallback) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- Custom Style -->
     <link rel="stylesheet" href="/static/css/style.css">
@@ -60,14 +60,14 @@
             <!-- Brand Logo -->
             <div class="flex items-center space-x-3 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-accent-600 via-brand-500 to-accent-400 flex items-center justify-center shadow-lg shadow-accent-500/25 ring-1 ring-white/20">
-                    <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+                    <i class="fa-solid fa-wand-magic-sparkles text-white text-base"></i>
                 </div>
                 <div>
                     <div class="flex items-center space-x-2">
                         <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">Video2X AI Studio</span>
                         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-accent-500/10 text-accent-400 border border-accent-500/20">v6.2.0</span>
                     </div>
-                    <p class="text-[11px] text-slate-400 hidden sm:block">AI Super-Resolution & Optical Flow Frame Interpolation</p>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">AI Super-Resolution Video Upscaler</p>
                 </div>
             </div>
 
@@ -82,35 +82,35 @@
 
                 <!-- GPU Status -->
                 <div class="hidden md:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition" id="badge-gpu">
-                    <i data-lucide="cpu" class="w-3.5 h-3.5 text-brand-400"></i>
+                    <i class="fa-solid fa-microchip text-brand-400 text-xs"></i>
                     <span class="text-slate-300 font-medium" id="gpu-text">Kiểm tra GPU...</span>
                 </div>
 
                 <!-- Vulkan Status -->
                 <div class="hidden lg:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800" id="badge-vulkan">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 text-accent-400"></i>
+                    <i class="fa-solid fa-bolt text-accent-400 text-xs"></i>
                     <span class="text-slate-300 font-medium" id="vulkan-text">Vulkan API</span>
                 </div>
 
                 <!-- Disk Space Status -->
                 <div class="hidden xl:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800" id="badge-disk">
-                    <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-slate-400"></i>
+                    <i class="fa-solid fa-hard-drive text-slate-400 text-xs"></i>
                     <span class="text-slate-300 font-medium" id="disk-text">Disk: -- GB</span>
                 </div>
 
                 <!-- Hardware Modal Trigger -->
                 <button onclick="openSystemModal()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition border border-slate-700 shadow-sm active:scale-95" title="Chi tiết phần cứng GPU">
-                    <i data-lucide="activity" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <i class="fa-solid fa-chart-line text-amber-400 text-xs"></i>
                     <span class="hidden sm:inline font-medium">Phần cứng</span>
                 </button>
 
                 <!-- Help Guide Trigger -->
                 <button onclick="openHelpModal()" class="flex items-center justify-center w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700 active:scale-95" title="Hướng dẫn sử dụng & Mẹo">
-                    <i data-lucide="help-circle" class="w-4 h-4"></i>
+                    <i class="fa-solid fa-circle-question text-sm"></i>
                 </button>
                 <form method="post" action="/logout" class="ml-1">
                     <button type="submit" class="flex h-8 items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-2.5 text-slate-300 transition hover:bg-slate-700 hover:text-white" title="Đăng xuất">
-                        <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+                        <i class="fa-solid fa-right-from-bracket text-xs"></i>
                         <span class="hidden sm:inline font-medium">Đăng xuất</span>
                     </button>
                 </form>
@@ -128,12 +128,12 @@
         <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="flex items-center space-x-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>Video2X Powered by <b>K4YT3X</b> &bull; Real-ESRGAN &bull; Anime4K &bull; RIFE Optical Flow</span>
+                <span>Video2X Powered by <b>K4YT3X</b> &bull; Real-ESRGAN &bull; Anime4K (libplacebo)</span>
             </div>
             <div class="flex items-center space-x-4">
-                <span>FastAPI + TailwindCSS + Lucide MVC</span>
+                <span>FastAPI + TailwindCSS + FontAwesome MVC</span>
                 <span class="text-slate-700">&bull;</span>
-                <span class="text-slate-400">Kaggle GPU Optimized</span>
+                <span class="text-slate-400">Vulkan & GPU Accelerated</span>
             </div>
         </div>
     </footer>
@@ -143,50 +143,51 @@
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h3 class="text-base font-bold text-white flex items-center space-x-2">
-                    <i data-lucide="book-open" class="w-5 h-5 text-accent-400"></i>
+                    <i class="fa-solid fa-book-open text-accent-400 text-sm"></i>
                     <span>Hướng Dẫn Sử Dụng & Mẹo Tối Ưu</span>
                 </h3>
                 <button onclick="closeHelpModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
             
             <div class="space-y-4 text-xs text-slate-300 leading-relaxed">
                 <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800/80">
                     <h4 class="font-bold text-accent-400 flex items-center space-x-1.5 mb-1.5 text-sm">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
-                        <span>1. Chọn mô hình tối ưu theo loại video:</span>
+                        <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                        <span>1. Chọn mô hình AI tối ưu theo loại video:</span>
                     </h4>
                     <ul class="list-disc list-inside space-y-1 text-slate-400 pl-1">
-                        <li><strong class="text-slate-200">Phim Hoạt Hình / Anime:</strong> Dùng <em>realesr-animevideov3</em> (nét mượt, cân bằng tốc độ) hoặc <em>Anime4K</em> nếu cần render siêu tốc.</li>
-                        <li><strong class="text-slate-200">Video Người Thật / Cảnh Đời Thực:</strong> Dùng <em>realesrgan-plus</em> (phóng to 4x).</li>
-                        <li><strong class="text-slate-200">Tăng FPS Mượt (30fps ➡️ 60fps):</strong> Dùng <em>RIFE v4.6</em>.</li>
+                        <li><strong class="text-slate-200">Anime / Hoạt hình 2D:</strong> Dùng <em>realesr-animevideov3</em> (hỗ trợ scale 2x, 3x, 4x mượt mà, đường nét sắc, tốc độ ổn định).</li>
+                        <li><strong class="text-slate-200">Anime Nét Tối Đa:</strong> Dùng <em>realesrgan-plus-anime</em> (chỉ scale 4x, tái tạo viền vẽ tay cực nét).</li>
+                        <li><strong class="text-slate-200">Video Người Thật / Phong Cảnh:</strong> Dùng <em>realesrgan-plus</em> (chuyên phục hồi cấu trúc và khử nhiễu nén).</li>
+                        <li><strong class="text-slate-200">Anime Siêu Tốc:</strong> Dùng <em>Anime4K (libplacebo)</em> chạy shader GLSL thời gian thực trực tiếp trên GPU.</li>
                     </ul>
                 </div>
 
                 <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800/80">
                     <h4 class="font-bold text-brand-400 flex items-center space-x-1.5 mb-1.5 text-sm">
-                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        <i class="fa-solid fa-sliders text-xs"></i>
                         <span>2. Bộ mã hóa xuất file (FFmpeg Encoder):</span>
                     </h4>
                     <ul class="list-disc list-inside space-y-1 text-slate-400 pl-1">
                         <li><strong>libx264 (CPU):</strong> Chất lượng hình ảnh tốt nhất, tương thích mọi trình duyệt và thiết bị di động.</li>
-                        <li><strong>h264_nvenc (NVIDIA):</strong> Sử dụng chip phần cứng GPU để nén nhanh hơn gấp 2-3 lần.</li>
-                        <li><strong>CRF 18:</strong> Mức chất lượng chuẩn điện ảnh (mắt thường không phân biệt được so với gốc).</li>
+                        <li><strong>h264_nvenc (NVIDIA):</strong> Tận dụng nhân mã hóa phần cứng GPU NVENC để xuất video nhanh hơn gấp 2-3 lần.</li>
+                        <li><strong>CRF 18:</strong> Mức chất lượng cân bằng lý tưởng nhất giữa độ sắc nét và dung lượng lưu trữ.</li>
                     </ul>
                 </div>
 
                 <div class="p-3.5 bg-slate-950 rounded-xl border border-slate-800/80">
                     <h4 class="font-bold text-amber-400 flex items-center space-x-1.5 mb-1.5 text-sm">
-                        <i data-lucide="keyboard" class="w-4 h-4"></i>
+                        <i class="fa-solid fa-keyboard text-xs"></i>
                         <span>3. Phím tắt tiện lợi:</span>
                     </h4>
                     <div class="grid grid-cols-2 gap-2 mt-2 font-mono">
-                        <div class="p-2 bg-slate-900 rounded-lg border border-slate-800 flex justify-between">
+                        <div class="p-2 bg-slate-900 rounded-lg border border-slate-800 flex justify-between items-center">
                             <span>Bắt đầu xử lý:</span>
                             <span class="text-accent-400 font-bold">Ctrl + Enter</span>
                         </div>
-                        <div class="p-2 bg-slate-900 rounded-lg border border-slate-800 flex justify-between">
+                        <div class="p-2 bg-slate-900 rounded-lg border border-slate-800 flex justify-between items-center">
                             <span>Đóng cửa sổ / Hủy:</span>
                             <span class="text-red-400 font-bold">Esc</span>
                         </div>
@@ -204,8 +205,5 @@
 
     <!-- Scripts -->
     <script src="/static/js/app.js"></script>
-    <script>
-        lucide.createIcons();
-    </script>
 </body>
 </html>
