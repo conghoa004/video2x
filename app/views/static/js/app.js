@@ -1,7 +1,7 @@
 /**
  * Video2X Web UI Studio Controller (Vanilla JavaScript)
- * Quản lý tương tác DOM, Tải lên video, Cấu hình Preset 1-Click, 
- * SSE Live Progress & Logs, Video Stream và Phím tắt.
+ * Quản lý tương tác DOM, Tải lên video,
+ * SSE Live Progress, Video Stream và Phím tắt.
  */
 
 let selectedFilePath = "";
@@ -10,7 +10,6 @@ let outputFileName = "";
 let currentTaskMode = "realesrgan";
 let currentScale = 4;
 let sseEventSource = null;
-let autoScrollLogs = true;
 let currentPlayerTab = "output";
 
 // ==========================================
@@ -86,7 +85,7 @@ async function fetchGpuStatus() {
                 gpuText.innerText = data.available ? `${data.name} (${data.driver_ver})` : "Không tìm thấy GPU";
             }
             
-            // Calculate VRAM percentage
+            // Tính phần trăm VRAM
             let vramPct = 0;
             const usedMatch = (data.vram_used || "").match(/(\d+)/);
             const totalMatch = (data.vram_total || "").match(/(\d+)/);
@@ -98,7 +97,7 @@ async function fetchGpuStatus() {
                 }
             }
 
-            // Update modal fields
+            // Cập nhật các trường modal
             const mName = document.getElementById("modal-gpu-name");
             const mDriver = document.getElementById("modal-gpu-driver");
             const mVram = document.getElementById("modal-gpu-vram");
@@ -125,49 +124,7 @@ async function fetchGpuStatus() {
 }
 
 // ==========================================
-// 2. 1-CLICK PRESETS
-// ==========================================
-function applyPreset(preset) {
-    if (preset === "anime_hq") {
-        selectTaskMode("realesrgan");
-        document.getElementById("realesrgan-model").value = "realesr-animevideov3";
-        setScale(4);
-        document.getElementById("encoder-codec").value = "libx264";
-        document.getElementById("encoder-preset").value = "slow";
-        document.getElementById("encoder-crf").value = 18;
-        updateCrfLabel(18);
-        appendTerminalLog("[Preset] Đã áp dụng: Anime 4K (Real-ESRGAN v3 + 4x + CRF 18)");
-    } else if (preset === "anime_fast") {
-        selectTaskMode("libplacebo");
-        document.getElementById("anime4k-shader").value = "anime4k-v4-a";
-        document.getElementById("encoder-codec").value = "libx264";
-        document.getElementById("encoder-preset").value = "fast";
-        document.getElementById("encoder-crf").value = 18;
-        updateCrfLabel(18);
-        appendTerminalLog("[Preset] Đã áp dụng: Anime Siêu Tốc (Anime4K GLSL Shaders)");
-    } else if (preset === "real_life") {
-        selectTaskMode("realesrgan");
-        document.getElementById("realesrgan-model").value = "realesrgan-plus";
-        setScale(4);
-        document.getElementById("encoder-codec").value = "libx264";
-        document.getElementById("encoder-preset").value = "slow";
-        document.getElementById("encoder-crf").value = 16;
-        updateCrfLabel(16);
-        appendTerminalLog("[Preset] Đã áp dụng: Đời Thực 4K (Real-ESRGAN Plus + 4x + CRF 16)");
-    } else if (preset === "anime_2x") {
-        selectTaskMode("realesrgan");
-        document.getElementById("realesrgan-model").value = "realesr-animevideov3";
-        setScale(2);
-        document.getElementById("encoder-codec").value = "libx264";
-        document.getElementById("encoder-preset").value = "medium";
-        document.getElementById("encoder-crf").value = 18;
-        updateCrfLabel(18);
-        appendTerminalLog("[Preset] Đã áp dụng: Anime 2x (Real-ESRGAN v3 + 2x + CRF 18)");
-    }
-}
-
-// ==========================================
-// 3. QUẢN LÝ CHỌN / TẢI VIDEO
+// 2. QUẢN LÝ CHỌN / TẢI VIDEO
 // ==========================================
 function switchInputMode(mode) {
     const uploadBtn = document.getElementById("tab-btn-upload");
@@ -334,7 +291,6 @@ function displayVideoMetadata(meta) {
     document.getElementById("meta-dur").innerText = meta.duration || "N/A";
     document.getElementById("meta-size").innerText = (meta.size_mb || 0) + " MB";
     card.classList.remove("hidden");
-    appendTerminalLog(`[Đầu vào] Đã chọn video: ${meta.filename} (${meta.resolution || 'N/A'}, ${meta.fps || 'N/A'})`);
 }
 
 function clearSelectedVideo() {
@@ -359,7 +315,7 @@ function previewSourceVideo() {
 }
 
 // ==========================================
-// 4. ĐIỀU KHIỂN CHẾ ĐỘ & MÔ HÌNH AI
+// 3. ĐIỀU KHIỂN CHẾ ĐỘ & MÔ HÌNH AI
 // ==========================================
 function selectTaskMode(mode) {
     currentTaskMode = mode;
@@ -411,7 +367,7 @@ function toggleAccordion(id) {
 }
 
 // ==========================================
-// 5. SERVER-SENT EVENTS (SSE) & TIẾN TRÌNH
+// 4. SERVER-SENT EVENTS (SSE) & TIẾN TRÌNH
 // ==========================================
 function connectSSE() {
     if (sseEventSource) {
@@ -420,18 +376,9 @@ function connectSSE() {
 
     sseEventSource = new EventSource("/api/tasks/stream");
 
-    sseEventSource.onopen = () => {
-        console.log("SSE connected!");
-    };
-
     sseEventSource.addEventListener("progress", (e) => {
         const p = JSON.parse(e.data);
         updateProgressUI(p);
-    });
-
-    sseEventSource.addEventListener("log", (e) => {
-        const d = JSON.parse(e.data);
-        appendTerminalLog(d.text);
     });
 
     sseEventSource.addEventListener("complete", (e) => {
@@ -443,7 +390,6 @@ function connectSSE() {
         if (e.data) {
             try {
                 const err = JSON.parse(e.data);
-                appendTerminalLog("[Lỗi] " + (err.message || "Tiến trình thất bại"));
                 setProcessingState(false);
                 const banner = document.getElementById("status-banner");
                 banner.className = "mt-4 p-3.5 rounded-xl bg-red-950/40 border border-red-900/60 text-xs text-red-300 flex items-center space-x-2.5";
@@ -470,50 +416,6 @@ function updateProgressUI(p) {
     const headerStatus = document.getElementById("header-status-text");
     if (headerStatus) {
         headerStatus.innerText = `Đang xử lý ${p.percent.toFixed(0)}%`;
-    }
-}
-
-function appendTerminalLog(text) {
-    const logsEl = document.getElementById("terminal-logs");
-    if (!logsEl) return;
-    const p = document.createElement("p");
-    p.textContent = text;
-    logsEl.appendChild(p);
-
-    if (autoScrollLogs) {
-        logsEl.scrollTop = logsEl.scrollHeight;
-    }
-}
-
-function clearLogs() {
-    const logsEl = document.getElementById("terminal-logs");
-    if (logsEl) logsEl.innerHTML = "";
-}
-
-function copyLogs() {
-    const logsEl = document.getElementById("terminal-logs");
-    if (!logsEl) return;
-    const text = logsEl.innerText;
-    navigator.clipboard.writeText(text).then(() => {
-        const textSpan = document.getElementById("copy-log-text");
-        if (textSpan) {
-            textSpan.innerText = "Đã chép!";
-            setTimeout(() => { textSpan.innerText = "Sao chép"; }, 1500);
-        }
-    });
-}
-
-function toggleAutoScroll() {
-    autoScrollLogs = !autoScrollLogs;
-    const btn = document.getElementById("btn-toggle-scroll");
-    const dot = document.getElementById("scroll-dot");
-    if (!btn || !dot) return;
-    if (autoScrollLogs) {
-        btn.querySelector("span:last-child").innerText = "Tự cuộn: BẬT";
-        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
-    } else {
-        btn.querySelector("span:last-child").innerText = "Tự cuộn: TẮT";
-        dot.className = "w-1.5 h-1.5 rounded-full bg-slate-500";
     }
 }
 
@@ -658,7 +560,7 @@ function switchPlayerTab(tab) {
 }
 
 // ==========================================
-// 6. PHÍM TẮT & MODALS
+// 5. PHÍM TẮT & MODALS
 // ==========================================
 function setupKeyboardShortcuts() {
     document.addEventListener("keydown", (e) => {

@@ -61,7 +61,7 @@ async def get_task_status():
 
 @router.get("/stream")
 async def sse_event_stream():
-    """Server-Sent Events (SSE) stream tiến độ khung hình và log thời gian thực."""
+    """Server-Sent Events (SSE) stream tiến độ khung hình và trạng thái thời gian thực."""
     q: asyncio.Queue = asyncio.Queue()
     subscribers.append(q)
 
@@ -70,9 +70,6 @@ async def sse_event_stream():
             if video2x_service.is_running:
                 cur = video2x_service.latest_progress.model_dump()
                 yield f"event: progress\ndata: {json.dumps(cur)}\n\n"
-
-            for log_line in list(video2x_service.log_history)[-30:]:
-                yield f"event: log\ndata: {json.dumps({'text': log_line})}\n\n"
 
             while True:
                 item = await q.get()

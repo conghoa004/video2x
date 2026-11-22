@@ -11,7 +11,6 @@ from collections import deque
 from app.models.video import ProcessingOptions, TaskProgress, TaskResult
 from app.services.ffmpeg_service import FFmpegService
 
-
 PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 
 
@@ -32,7 +31,6 @@ class Video2XService:
         self.is_aborted: bool = False
         self.is_running: bool = False
         
-        # Buffer lưu log gần nhất cho client kết nối sau
         self.log_history: deque = deque(maxlen=500)
         self.latest_progress: TaskProgress = TaskProgress()
         self.latest_result: Optional[TaskResult] = None
@@ -92,12 +90,6 @@ class Video2XService:
                 cmd.extend(["--width", str(opt.target_width)])
             if opt.target_height > 0:
                 cmd.extend(["--height", str(opt.target_height)])
-        elif opt.task_mode == "rife":
-            cmd.extend([
-                "--processor", "rife",
-                "--rife-model", opt.rife_model,
-                "--frame-rate-mul", str(opt.frame_rate_mul)
-            ])
 
         return cmd
 
@@ -128,16 +120,9 @@ class Video2XService:
 
         cmd = self.build_command(opt, output_file)
         cmd_str = " ".join(shlex.quote(c) for c in cmd)
-
-        start_log = f"🚀 Khởi chạy: {cmd_str}\n" + "-" * 60
+        start_log = f"Khởi chạy: {cmd_str}\n" + "-" * 60
         self.log_history.append(start_log)
         yield {"event": "log", "data": {"text": start_log}}
-
-        env = os.environ.copy()
-        if os.path.exists("/usr/share/vulkan/icd.d/nvidia_icd.json"):
-            env["VK_ICD_FILENAMES"] = "/usr/share/vulkan/icd.d/nvidia_icd.json"
-            env["__NV_PRIME_RENDER_OFFLOAD"] = "1"
-            env["__VK_LAYER_NV_optimus"] = "NVIDIA_only"
 
         start_time = time.time()
         try:
@@ -147,108 +132,85 @@ class Video2XService:
                 stderr=subprocess.STDOUT,
                 text=True,
                 bufsize=1,
-                env=env
+                universal_newlines=True
             )
-        except FileNotFoundError:
-            self.is_running = False
-            err_msg = "Không tìm thấy lệnh 'video2x'. Hãy đảm bảo Video2X đã được cài đặt."
-            self.log_history.append(err_msg)
-            yield {"event": "error", "data": {"message": err_msg}}
-            return
         except Exception as e:
             self.is_running = False
-            err_msg = f"Lỗi khởi chạy tiến trình: {e}"
-            self.log_history.append(err_msg)
-            yield {"event": "error", "data": {"message": err_msg}}
+            yield {"event": "error", "data": {"message": f"Không thể khởi động lệnh video2x: {e}"}}
             return
 
-        progress_regex = re.compile(
-            r"frame=(\d+)/(\d+)\s*\(([\d\.]+)%\);\s*fps=([\d\.]+);\s*elapsed=([^;]+);\s*remaining=([^\r\n]+)"
+        # Pattern parse tiến trình: frame=158/158 (100.00%); fps=0.30; elapsed=00:08:55; remaining=00:00:00
+        prog_regex = re.compile(
+            r"frame=(\d+)/(\d+)\s*\(([\d\.]+)%\);\s*fps=([\d\.]+);\s*elapsed=([\d:]+);\s*remaining=([\d:]+)"
         )
-        ansi_regex = re.compile(r'\x1b\[[0-9;]*[a-zA-Z]')
 
-        loop = asyncio.get_running_loop()
-        last_progress_yield = 0
-
+        loop = asyncio.get_event_loop()
         while True:
-            if self.is_aborted:
-                self.is_running = False
-                self.latest_progress.is_running = False
-                self.latest_progress.status_text = "Tiến trình đã bị người dùng hủy."
-                yield {"event": "error", "data": {"message": "Tiến trình đã bị người dùng hủy."}}
-                break
-
             line = await loop.run_in_executor(None, self.current_process.stdout.readline)
             if not line and self.current_process.poll() is not None:
                 break
 
-            if line:
-                line_str = ansi_regex.sub('', line).strip()
-                if not line_str:
-                    continue
+            clean_line = line.strip()
+            if not clean_line:
+                continue
 
-                m = progress_regex.search(line_str)
-                if m:
-                    current_frame = int(m.group(1))
-                    total_frames = int(m.group(2))
-                    percent = float(m.group(3))
-                    fps_val = float(m.group(4))
-                    elapsed = m.group(5).strip()
-                    remaining = m.group(6).strip()
+            self.log_history.append(clean_line)
+            yield {"event": "log", "data": {"text": clean_line}}
 
-                    self.latest_progress = TaskProgress(
-                        is_running=True,
-                        current_frame=current_frame,
-                        total_frames=total_frames,
-                        percent=percent,
-                        fps=fps_val,
-                        elapsed=elapsed,
-                        remaining=remaining,
-                        status_text=f"Đang xử lý: {percent:.1f}% ({current_frame}/{total_frames})",
-                        latest_log=line_str
-                    )
+            m = prog_regex.search(clean_line)
+            if m:
+                cur_f = int(m.group(1))
+                tot_f = int(m.group(2))
+                pct = float(m.group(3))
+                fps = float(m.group(4))
+                elapsed = m.group(5)
+                remain = m.group(6)
 
-                    now = time.time()
-                    if now - last_progress_yield > 0.3:
-                        last_progress_yield = now
-                        yield {"event": "progress", "data": self.latest_progress.model_dump()}
-                else:
-                    self.log_history.append(line_str)
-                    yield {"event": "log", "data": {"text": line_str}}
+                self.latest_progress = TaskProgress(
+                    is_running=True,
+                    current_frame=cur_f,
+                    total_frames=tot_f,
+                    percent=pct,
+                    fps=fps,
+                    elapsed=elapsed,
+                    remaining=remain,
+                    status_text=f"Đang render khung hình {cur_f}/{tot_f} ({pct:.1f}%)",
+                    latest_log=clean_line
+                )
+                yield {"event": "progress", "data": self.latest_progress.model_dump()}
 
-        exit_code = self.current_process.poll()
+        returncode = self.current_process.poll()
         self.is_running = False
-        self.latest_progress.is_running = False
-        duration = round(time.time() - start_time, 2)
+        duration = round(time.time() - start_time, 1)
 
-        # Nếu bị abort, không báo hoàn thành
         if self.is_aborted:
+            yield {"event": "error", "data": {"message": "Tiến trình đã bị người dùng hủy bỏ."}}
             return
 
-        # Kiểm tra file đầu ra thành công
-        is_success = output_file.exists() and output_file.stat().st_size > 10240
-
-        if is_success:
-            self.latest_progress.percent = 100.0
-            self.latest_progress.status_text = f"Xử lý hoàn tất trong {duration}s!"
+        # Kiểm tra file video thành phẩm
+        # Trên Linux/Kaggle, Video2X có thể thoát mã 139 (SIGSEGV) lúc giải phóng Vulkan khi đóng app,
+        # nhưng file video thành phẩm đã được ghi trọn vẹn và hoàn tất 100%.
+        if output_file.exists() and output_file.stat().st_size > 1024:
             out_meta = FFmpegService.get_metadata(str(output_file))
-            result = TaskResult(
+            res = TaskResult(
                 success=True,
-                exit_code=exit_code,
+                exit_code=returncode,
                 output_filepath=str(output_file.resolve()),
                 output_filename=output_file.name,
                 duration_seconds=duration,
                 input_meta=input_meta,
                 output_meta=out_meta,
-                message=f"Xử lý hoàn tất trong {duration}s!"
+                message=f"Xử lý thành công trong {duration}s! Dung lượng: {out_meta.size_mb} MB"
             )
-            self.latest_result = result
-            yield {"event": "complete", "data": result.model_dump()}
+            self.latest_result = res
+            self.latest_progress.is_running = False
+            self.latest_progress.percent = 100.0
+            self.latest_progress.status_text = "Hoàn thành xuất sắc!"
+            yield {"event": "progress", "data": self.latest_progress.model_dump()}
+            yield {"event": "complete", "data": res.model_dump()}
         else:
-            fail_msg = f"Tiến trình kết thúc không thành công (mã lỗi: {exit_code})"
-            self.latest_progress.status_text = fail_msg
-            yield {"event": "error", "data": {"message": fail_msg, "exit_code": exit_code}}
+            err_msg = f"Tiến trình kết thúc không tạo ra file video (Exit code: {returncode})"
+            yield {"event": "error", "data": {"message": err_msg}}
 
 
-# Global singleton service instance
 video2x_service = Video2XService()

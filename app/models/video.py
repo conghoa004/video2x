@@ -35,10 +35,6 @@ class ProcessingOptions(BaseModel):
     target_width: int = Field(default=0, ge=0, description="Chiều rộng xuất ra (0 = auto)")
     target_height: int = Field(default=0, ge=0, description="Chiều cao xuất ra (0 = auto)")
     
-    # RIFE (Frame interpolation) options - đã loại bỏ trên giao diện, giữ tùy chọn tương thích
-    rife_model: Optional[str] = Field(default="rife-v4.6", description="Mô hình RIFE (không bắt buộc)")
-    frame_rate_mul: Optional[int] = Field(default=2, ge=2, le=4, description="Hệ số nhân FPS (không bắt buộc)")
-    
     # Cấu hình FFmpeg Encoder
     codec: str = Field(default="libx264", description="Bộ mã hóa: libx264 | h264_nvenc | libx265")
     preset: str = Field(default="slow", description="Tốc độ nén: ultrafast | fast | medium | slow | veryslow")
