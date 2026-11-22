@@ -71,7 +71,6 @@ class Video2XService:
             cmd.extend(["--pix-fmt", opt.pixfmt])
 
         if opt.task_mode == "realesrgan":
-            # realesrgan-plus và realesrgan-plus-anime chỉ hỗ trợ tỷ lệ scale 4x
             scale = opt.scale_factor
             if opt.realesrgan_model in ("realesrgan-plus", "realesrgan-plus-anime") and scale != 4:
                 scale = 4
@@ -100,9 +99,21 @@ class Video2XService:
         """
         self.is_aborted = False
         self.is_running = True
-        self.latest_progress = TaskProgress(is_running=True, status_text="Đang chuẩn bị...")
+        self.latest_progress = TaskProgress(
+            is_running=True,
+            current_frame=0,
+            total_frames=0,
+            percent=0.0,
+            fps=0.0,
+            elapsed="00:00:00",
+            remaining="Đang ước tính...",
+            status_text="Đang nạp video và khởi động Video2X...",
+        )
         self.latest_result = None
         self.log_history.clear()
+        
+        # Báo cáo tiến độ ngay lập tức khi vừa nhấn bắt đầu
+        yield {"event": "progress", "data": self.latest_progress.model_dump()}
 
         input_path = pathlib.Path(opt.input_file)
         if not input_path.exists():
@@ -112,6 +123,9 @@ class Video2XService:
             return
 
         input_meta = FFmpegService.get_metadata(str(input_path))
+        info_str = f"{input_meta.resolution}, {input_meta.fps}" if input_meta.exists else "Sẵn sàng"
+        self.latest_progress.status_text = f"Đã nạp video ({info_str}). Đang khởi tạo mô hình AI..."
+        yield {"event": "progress", "data": self.latest_progress.model_dump()}
 
         timestamp = int(time.time())
         suffix = input_path.suffix if input_path.suffix else ".mp4"
@@ -122,7 +136,6 @@ class Video2XService:
         cmd_str = " ".join(shlex.quote(c) for c in cmd)
         start_log = f"Khởi chạy: {cmd_str}\n" + "-" * 60
         self.log_history.append(start_log)
-        yield {"event": "log", "data": {"text": start_log}}
 
         start_time = time.time()
         try:
@@ -134,6 +147,8 @@ class Video2XService:
                 bufsize=1,
                 universal_newlines=True
             )
+            self.latest_progress.status_text = "Đang kết nối GPU Vulkan & biên dịch đồ họa AI..."
+            yield {"event": "progress", "data": self.latest_progress.model_dump()}
         except Exception as e:
             self.is_running = False
             yield {"event": "error", "data": {"message": f"Không thể khởi động lệnh video2x: {e}"}}
@@ -155,7 +170,6 @@ class Video2XService:
                 continue
 
             self.log_history.append(clean_line)
-            yield {"event": "log", "data": {"text": clean_line}}
 
             m = prog_regex.search(clean_line)
             if m:
@@ -178,6 +192,23 @@ class Video2XService:
                     latest_log=clean_line
                 )
                 yield {"event": "progress", "data": self.latest_progress.model_dump()}
+            else:
+                # Cập nhật trạng thái trực quan trong giai đoạn khởi tạo (Vulkan, FFmpeg, model load)
+                lower_line = clean_line.lower()
+                updated_status = None
+                if "vulkan device" in lower_line:
+                    dev_name = clean_line.split(":")[-1].strip() if ":" in clean_line else "GPU"
+                    updated_status = f"Đã kết nối {dev_name}. Đang nạp AI Shaders..."
+                elif "libx264" in lower_line or "nvenc" in lower_line or "libx265" in lower_line:
+                    updated_status = "Đang cấu hình bộ mã hóa FFmpeg..."
+                elif "queue" in lower_line or "fp16" in lower_line or "subgroup" in lower_line:
+                    updated_status = "Đang tối ưu nhân tính toán AI trên GPU..."
+                elif "processing file" in lower_line:
+                    updated_status = "Đang giải mã và phân tích khung hình..."
+
+                if updated_status:
+                    self.latest_progress.status_text = updated_status
+                    yield {"event": "progress", "data": self.latest_progress.model_dump()}
 
         returncode = self.current_process.poll()
         self.is_running = False
@@ -188,8 +219,6 @@ class Video2XService:
             return
 
         # Kiểm tra file video thành phẩm
-        # Trên Linux/Kaggle, Video2X có thể thoát mã 139 (SIGSEGV) lúc giải phóng Vulkan khi đóng app,
-        # nhưng file video thành phẩm đã được ghi trọn vẹn và hoàn tất 100%.
         if output_file.exists() and output_file.stat().st_size > 1024:
             out_meta = FFmpegService.get_metadata(str(output_file))
             res = TaskResult(

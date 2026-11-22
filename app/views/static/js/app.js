@@ -11,6 +11,8 @@ let currentTaskMode = "realesrgan";
 let currentScale = 4;
 let sseEventSource = null;
 let currentPlayerTab = "output";
+let taskTimerInterval = null;
+let taskStartTime = null;
 
 // ==========================================
 // 1. KHỞI TẠO VÀ LOAD TRẠNG THÁI HỆ THỐNG
@@ -186,7 +188,6 @@ function handleFileSelect(e) {
         const file = e.target.files[0];
         uploadFile(file);
     }
-    // Reset để nếu chọn lại cùng 1 file vẫn kích hoạt onchange
     e.target.value = "";
 }
 
@@ -392,30 +393,75 @@ function connectSSE() {
                 const err = JSON.parse(e.data);
                 setProcessingState(false);
                 const banner = document.getElementById("status-banner");
-                banner.className = "mt-4 p-3.5 rounded-xl bg-red-950/40 border border-red-900/60 text-xs text-red-300 flex items-center space-x-2.5";
-                document.getElementById("status-banner-text").innerText = err.message || "Lỗi xử lý";
+                if (banner) {
+                    banner.className = "mt-4 p-3.5 rounded-xl bg-red-950/40 border border-red-900/60 text-xs text-red-300 flex items-center space-x-2.5";
+                    document.getElementById("status-banner-text").innerText = err.message || "Lỗi xử lý";
+                }
             } catch (_) {}
         }
     });
 }
 
+function startElapsedTimer() {
+    stopElapsedTimer();
+    taskStartTime = Date.now();
+    taskTimerInterval = setInterval(() => {
+        const diffSec = Math.floor((Date.now() - taskStartTime) / 1000);
+        const hrs = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+        const mins = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+        const secs = String(diffSec % 60).padStart(2, "0");
+        const el = document.getElementById("stat-elapsed");
+        if (el) el.innerText = `${hrs}:${mins}:${secs}`;
+    }, 1000);
+}
+
+function stopElapsedTimer() {
+    if (taskTimerInterval) {
+        clearInterval(taskTimerInterval);
+        taskTimerInterval = null;
+    }
+}
+
 function updateProgressUI(p) {
     setProcessingState(true);
-    document.getElementById("main-progress-bar").style.width = p.percent + "%";
+
+    const pBar = document.getElementById("main-progress-bar");
+    if (pBar) {
+        pBar.style.width = Math.max(p.percent, p.is_running ? 4 : 0) + "%";
+    }
+
     document.getElementById("progress-percent-badge").innerText = p.percent.toFixed(1) + "%";
-    document.getElementById("stat-frames").innerText = `${p.current_frame.toLocaleString()} / ${p.total_frames.toLocaleString()}`;
-    document.getElementById("stat-fps").innerText = p.fps + " FPS";
-    document.getElementById("stat-elapsed").innerText = p.elapsed;
-    document.getElementById("stat-remaining").innerText = p.remaining;
+
+    if (p.current_frame > 0 || p.total_frames > 0) {
+        document.getElementById("stat-frames").innerText = `${p.current_frame.toLocaleString()} / ${p.total_frames.toLocaleString()}`;
+    }
+
+    if (p.fps > 0) {
+        document.getElementById("stat-fps").innerText = p.fps.toFixed(2) + " FPS";
+    }
+
+    if (p.elapsed && p.elapsed !== "00:00:00") {
+        document.getElementById("stat-elapsed").innerText = p.elapsed;
+    }
+
+    if (p.remaining && p.remaining !== "00:00:00") {
+        document.getElementById("stat-remaining").innerText = p.remaining;
+    }
 
     const banner = document.getElementById("status-banner");
-    banner.className = "mt-4 p-3.5 rounded-xl bg-accent-950/40 border border-accent-900/60 text-xs text-accent-300 flex items-center space-x-2.5";
-    document.getElementById("status-banner-text").innerText = p.status_text;
+    if (banner) {
+        banner.className = "mt-4 p-3.5 rounded-xl bg-accent-950/40 border border-accent-900/60 text-xs text-accent-300 flex items-center space-x-2.5";
+        document.getElementById("status-banner-text").innerText = p.status_text;
+    }
 
     // Header live pill
     const headerStatus = document.getElementById("header-status-text");
     if (headerStatus) {
-        headerStatus.innerText = `Đang xử lý ${p.percent.toFixed(0)}%`;
+        if (p.percent > 0) {
+            headerStatus.innerText = `Đang xử lý ${p.percent.toFixed(0)}%`;
+        } else {
+            headerStatus.innerText = "Đang nạp AI...";
+        }
     }
 }
 
@@ -475,16 +521,36 @@ function setProcessingState(running) {
     const pillText = document.getElementById("header-status-text");
 
     if (running) {
+        startElapsedTimer();
         btnStart.disabled = true;
         btnStart.classList.add("opacity-50", "cursor-not-allowed");
         btnAbort.disabled = false;
         btnAbort.classList.remove("bg-slate-800", "text-slate-500", "cursor-not-allowed");
         btnAbort.classList.add("bg-rose-600", "text-white", "hover:bg-rose-500");
 
+        // Cập nhật ngay các thẻ chỉ số để người dùng thấy rõ hệ thống đã lập tức tiếp nhận và đang chạy
+        document.getElementById("progress-percent-badge").innerText = "0.0%";
+        const pBar = document.getElementById("main-progress-bar");
+        if (pBar) {
+            pBar.style.width = "4%";
+            pBar.classList.add("progress-glow");
+        }
+        document.getElementById("stat-frames").innerText = "Đang nạp video...";
+        document.getElementById("stat-fps").innerText = "Đang khởi tạo...";
+        document.getElementById("stat-remaining").innerText = "Đang ước tính...";
+
+        const banner = document.getElementById("status-banner");
+        if (banner) {
+            banner.className = "mt-4 p-3.5 rounded-xl bg-accent-950/40 border border-accent-900/60 text-xs text-accent-300 flex items-center space-x-2.5";
+            document.getElementById("status-banner-text").innerText = "Đang nạp mô hình AI & khởi động Video2X...";
+        }
+
         if (pill) {
             pill.className = "hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-accent-950/40 border border-accent-800/60 text-accent-300";
+            if (pillText) pillText.innerText = "Đang khởi động...";
         }
     } else {
+        stopElapsedTimer();
         btnStart.disabled = false;
         btnStart.classList.remove("opacity-50", "cursor-not-allowed");
         btnAbort.disabled = true;
@@ -502,16 +568,20 @@ function onTaskComplete(res) {
 
     if (!res.success) {
         const banner = document.getElementById("status-banner");
-        banner.className = "mt-4 p-3.5 rounded-xl bg-red-950/40 border border-red-900/60 text-xs text-red-300 flex items-center space-x-2.5";
-        document.getElementById("status-banner-text").innerText = `Thất bại: ${res.message}`;
+        if (banner) {
+            banner.className = "mt-4 p-3.5 rounded-xl bg-red-950/40 border border-red-900/60 text-xs text-red-300 flex items-center space-x-2.5";
+            document.getElementById("status-banner-text").innerText = `Thất bại: ${res.message}`;
+        }
         return;
     }
 
     outputFileName = res.output_filename;
 
     const banner = document.getElementById("status-banner");
-    banner.className = "mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-900/60 text-xs text-emerald-300 flex items-center space-x-2.5";
-    document.getElementById("status-banner-text").innerText = `Xử lý hoàn tất trong ${res.duration_seconds}s!`;
+    if (banner) {
+        banner.className = "mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-900/60 text-xs text-emerald-300 flex items-center space-x-2.5";
+        document.getElementById("status-banner-text").innerText = `Xử lý hoàn tất trong ${res.duration_seconds}s!`;
+    }
 
     // Tabs
     const tabGroup = document.getElementById("player-tab-group");
