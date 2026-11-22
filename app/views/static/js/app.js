@@ -135,13 +135,13 @@ function switchInputMode(mode) {
     const pathSec = document.getElementById("input-section-path");
 
     if (mode === "upload") {
-        uploadBtn.className = "px-3 py-1 rounded-lg bg-accent-600 text-white font-semibold transition shadow-sm";
-        pathBtn.className = "px-3 py-1 rounded-lg text-slate-400 hover:text-white transition";
+        uploadBtn.className = "px-2.5 py-1 rounded bg-accent-600 text-white font-medium transition text-[11px]";
+        pathBtn.className = "px-2.5 py-1 rounded text-slate-400 hover:text-white transition text-[11px]";
         uploadSec.classList.remove("hidden");
         pathSec.classList.add("hidden");
     } else {
-        pathBtn.className = "px-3 py-1 rounded-lg bg-accent-600 text-white font-semibold transition shadow-sm";
-        uploadBtn.className = "px-3 py-1 rounded-lg text-slate-400 hover:text-white transition";
+        pathBtn.className = "px-2.5 py-1 rounded bg-accent-600 text-white font-medium transition text-[11px]";
+        uploadBtn.className = "px-2.5 py-1 rounded text-slate-400 hover:text-white transition text-[11px]";
         pathSec.classList.remove("hidden");
         uploadSec.classList.add("hidden");
     }
@@ -327,10 +327,10 @@ function selectTaskMode(mode) {
         const group = document.getElementById(`group-${m}`);
         if (!btn || !group) return;
         if (m === mode) {
-            btn.className = "py-2.5 rounded-lg bg-accent-600 text-white transition text-center flex flex-col items-center shadow-sm";
+            btn.className = "py-2 px-3 rounded bg-accent-600 text-white font-medium transition text-left";
             group.classList.remove("hidden");
         } else {
-            btn.className = "py-2.5 rounded-lg text-slate-400 hover:text-white transition text-center flex flex-col items-center";
+            btn.className = "py-2 px-3 rounded text-slate-400 hover:text-white transition text-left";
             group.classList.add("hidden");
         }
     });
@@ -341,9 +341,9 @@ function setScale(val) {
     document.getElementById("scale-badge").innerText = val + "x";
     document.querySelectorAll(".scale-btn").forEach((b) => {
         if (parseInt(b.dataset.scale) === val) {
-            b.className = "scale-btn py-2 rounded-xl border border-accent-500/80 bg-accent-600/20 text-xs font-bold text-accent-400 transition";
+            b.className = "scale-btn py-1.5 rounded-lg border border-accent-500/80 bg-accent-600/20 text-xs font-semibold text-accent-400 transition";
         } else {
-            b.className = "scale-btn py-2 rounded-xl border border-slate-800 bg-slate-950 text-xs font-semibold text-slate-300 hover:border-slate-700 transition";
+            b.className = "scale-btn py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-xs font-medium text-slate-300 hover:border-slate-700 transition";
         }
     });
 }
@@ -450,7 +450,7 @@ function updateProgressUI(p) {
 
     const banner = document.getElementById("status-banner");
     if (banner) {
-        banner.className = "mt-4 p-3.5 rounded-xl bg-accent-950/40 border border-accent-900/60 text-xs text-accent-300 flex items-center space-x-2.5";
+        banner.className = "mt-3 p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300 flex items-center space-x-2";
         document.getElementById("status-banner-text").innerText = p.status_text;
     }
 
@@ -460,7 +460,7 @@ function updateProgressUI(p) {
         if (p.percent > 0) {
             headerStatus.innerText = `Đang xử lý ${p.percent.toFixed(0)}%`;
         } else {
-            headerStatus.innerText = "Đang nạp AI...";
+            headerStatus.innerText = "Đang nạp...";
         }
     }
 }
@@ -541,12 +541,12 @@ function setProcessingState(running) {
 
         const banner = document.getElementById("status-banner");
         if (banner) {
-            banner.className = "mt-4 p-3.5 rounded-xl bg-accent-950/40 border border-accent-900/60 text-xs text-accent-300 flex items-center space-x-2.5";
-            document.getElementById("status-banner-text").innerText = "Đang nạp mô hình AI & khởi động Video2X...";
+            banner.className = "mt-3 p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300 flex items-center space-x-2";
+            document.getElementById("status-banner-text").innerText = "Đang nạp mô hình & khởi động Video2X...";
         }
 
         if (pill) {
-            pill.className = "hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-accent-950/40 border border-accent-800/60 text-accent-300";
+            pill.className = "hidden sm:flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-accent-400";
             if (pillText) pillText.innerText = "Đang khởi động...";
         }
     } else {
@@ -554,10 +554,10 @@ function setProcessingState(running) {
         btnStart.disabled = false;
         btnStart.classList.remove("opacity-50", "cursor-not-allowed");
         btnAbort.disabled = true;
-        btnAbort.className = "py-4 px-6 rounded-2xl bg-slate-800 text-slate-500 font-bold text-sm flex items-center justify-center space-x-2 transition cursor-not-allowed shrink-0";
+        btnAbort.className = "py-3 px-5 rounded-lg bg-slate-800 text-slate-500 font-medium text-xs flex items-center justify-center space-x-2 transition cursor-not-allowed shrink-0 border border-slate-700/60";
 
         if (pill) {
-            pill.className = "hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-emerald-300";
+            pill.className = "hidden sm:flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300";
             if (pillText) pillText.innerText = "Sẵn sàng";
         }
     }
@@ -569,7 +569,7 @@ function onTaskComplete(res) {
     if (!res.success) {
         const banner = document.getElementById("status-banner");
         if (banner) {
-            banner.className = "mt-4 p-3.5 rounded-xl bg-red-950/40 border border-red-900/60 text-xs text-red-300 flex items-center space-x-2.5";
+            banner.className = "mt-3 p-3 rounded-lg bg-rose-950/40 border border-rose-900/50 text-xs text-rose-300 flex items-center space-x-2";
             document.getElementById("status-banner-text").innerText = `Thất bại: ${res.message}`;
         }
         return;
@@ -579,7 +579,7 @@ function onTaskComplete(res) {
 
     const banner = document.getElementById("status-banner");
     if (banner) {
-        banner.className = "mt-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-900/60 text-xs text-emerald-300 flex items-center space-x-2.5";
+        banner.className = "mt-3 p-3 rounded-lg bg-emerald-950/40 border border-emerald-900/50 text-xs text-emerald-300 flex items-center space-x-2";
         document.getElementById("status-banner-text").innerText = `Xử lý hoàn tất trong ${res.duration_seconds}s!`;
     }
 
@@ -614,12 +614,12 @@ function switchPlayerTab(tab) {
     const tabInput = document.getElementById("tab-player-input");
 
     if (tab === "output" && outputFileName) {
-        tabOutput.className = "px-2.5 py-1 rounded-md bg-brand-600 text-white transition";
-        tabInput.className = "px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition";
+        tabOutput.className = "px-2 py-0.5 rounded bg-accent-600 text-white transition";
+        tabInput.className = "px-2 py-0.5 rounded text-slate-400 hover:text-white transition";
         player.src = `/api/video/stream/${encodeURIComponent(outputFileName)}?type=output`;
     } else if (tab === "input" && (selectedFileName || selectedFilePath)) {
-        tabInput.className = "px-2.5 py-1 rounded-md bg-accent-600 text-white transition";
-        tabOutput.className = "px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition";
+        tabInput.className = "px-2 py-0.5 rounded bg-accent-600 text-white transition";
+        tabOutput.className = "px-2 py-0.5 rounded text-slate-400 hover:text-white transition";
         const pathParam = selectedFilePath ? `&path=${encodeURIComponent(selectedFilePath)}` : '';
         player.src = `/api/video/stream/${encodeURIComponent(selectedFileName)}?type=input${pathParam}`;
     }

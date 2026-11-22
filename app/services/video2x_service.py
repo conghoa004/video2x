@@ -124,7 +124,7 @@ class Video2XService:
 
         input_meta = FFmpegService.get_metadata(str(input_path))
         info_str = f"{input_meta.resolution}, {input_meta.fps}" if input_meta.exists else "Sẵn sàng"
-        self.latest_progress.status_text = f"Đã nạp video ({info_str}). Đang khởi tạo mô hình AI..."
+        self.latest_progress.status_text = f"Đã nạp video ({info_str}). Đang khởi tạo mô hình..."
         yield {"event": "progress", "data": self.latest_progress.model_dump()}
 
         timestamp = int(time.time())
@@ -147,7 +147,7 @@ class Video2XService:
                 bufsize=1,
                 universal_newlines=True
             )
-            self.latest_progress.status_text = "Đang kết nối GPU Vulkan & biên dịch đồ họa AI..."
+            self.latest_progress.status_text = "Đang kết nối GPU Vulkan & nạp Shaders..."
             yield {"event": "progress", "data": self.latest_progress.model_dump()}
         except Exception as e:
             self.is_running = False
@@ -198,11 +198,11 @@ class Video2XService:
                 updated_status = None
                 if "vulkan device" in lower_line:
                     dev_name = clean_line.split(":")[-1].strip() if ":" in clean_line else "GPU"
-                    updated_status = f"Đã kết nối {dev_name}. Đang nạp AI Shaders..."
+                    updated_status = f"Đã kết nối {dev_name}. Đang nạp Shaders..."
                 elif "libx264" in lower_line or "nvenc" in lower_line or "libx265" in lower_line:
                     updated_status = "Đang cấu hình bộ mã hóa FFmpeg..."
                 elif "queue" in lower_line or "fp16" in lower_line or "subgroup" in lower_line:
-                    updated_status = "Đang tối ưu nhân tính toán AI trên GPU..."
+                    updated_status = "Đang tối ưu bộ đệm FP16 trên GPU..."
                 elif "processing file" in lower_line:
                     updated_status = "Đang giải mã và phân tích khung hình..."
 

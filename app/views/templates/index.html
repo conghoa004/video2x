@@ -1,186 +1,164 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="space-y-6">
+<div class="space-y-5">
 
     <!-- ========================================== -->
-    <!-- MAIN GRID 2 CỘT (Cột trái 5 col, Cột phải 7 col) -->
+    <!-- MAIN WORKSPACE GRID (Left 5 Cols, Right 7 Cols) -->
     <!-- ========================================== -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         <!-- ========================================== -->
-        <!-- CỘT TRÁI: ĐẦU VÀO & CẤU HÌNH (5 Columns)   -->
+        <!-- LEFT COLUMN: SOURCE & CONFIGURATION (5 Cols) -->
         <!-- ========================================== -->
-        <div class="lg:col-span-5 space-y-5">
+        <div class="lg:col-span-5 space-y-4">
 
-            <!-- Card 1: Chọn video nguồn -->
-            <div class="glass-panel rounded-2xl p-5 shadow-xl shadow-black/20">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-sm font-bold text-white flex items-center space-x-2.5">
-                        <span class="w-6 h-6 rounded-lg bg-accent-500/20 text-accent-400 flex items-center justify-center text-xs font-bold">
-                            <i class="fa-solid fa-file-video text-xs"></i>
-                        </span>
-                        <span>1. Chọn video đầu vào</span>
+            <!-- Card 1: Chọn video nguồn (Source Media) -->
+            <div class="glass-panel rounded-xl p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-3.5">
+                    <h2 class="text-xs font-semibold text-slate-200 flex items-center space-x-2">
+                        <span class="w-5 h-5 rounded bg-slate-800 text-slate-300 flex items-center justify-center text-[10px] font-mono font-bold">1</span>
+                        <span class="text-white text-xs uppercase tracking-wide">Video nguồn</span>
                     </h2>
-                    <!-- Chuyển chế độ nạp -->
-                    <div class="flex bg-slate-950 p-1 rounded-xl text-xs font-medium border border-slate-800">
-                        <button type="button" id="tab-btn-upload" onclick="switchInputMode('upload')" class="px-3 py-1 rounded-lg bg-accent-600 text-white font-semibold transition shadow-sm">Tải lên</button>
-                        <button type="button" id="tab-btn-path" onclick="switchInputMode('path')" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">Đường dẫn server</button>
+                    <!-- Mode Switcher -->
+                    <div class="flex bg-slate-950 p-0.5 rounded-lg text-xs font-medium border border-slate-800">
+                        <button type="button" id="tab-btn-upload" onclick="switchInputMode('upload')" class="px-2.5 py-1 rounded bg-accent-600 text-white font-medium transition text-[11px]">Tải tệp lên</button>
+                        <button type="button" id="tab-btn-path" onclick="switchInputMode('path')" class="px-2.5 py-1 rounded text-slate-400 hover:text-white transition text-[11px]">Đường dẫn máy chủ</button>
                     </div>
                 </div>
 
-                <!-- Cách A: Tải file từ máy tính -->
+                <!-- Input Option A: File Upload -->
                 <div id="input-section-upload" class="space-y-3">
                     <input type="file" id="video-file-input" accept=".mp4,.mkv,.avi,.mov,.webm,.flv,.ts" class="hidden" onchange="handleFileSelect(event)">
-                    <div id="dropzone" class="border-2 border-dashed border-slate-700/90 hover:border-accent-500 rounded-2xl p-7 text-center cursor-pointer transition-all bg-slate-950/40 hover:bg-slate-950/80 group relative overflow-hidden">
-                        <div class="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 group-hover:border-accent-500/50 group-hover:bg-accent-500/10 transition duration-300">
-                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 group-hover:text-accent-400 transition"></i>
+                    <div id="dropzone" class="border border-dashed border-slate-700 hover:border-accent-500 rounded-xl p-6 text-center cursor-pointer transition bg-slate-950/60 hover:bg-slate-950 group">
+                        <div class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto mb-2.5 group-hover:border-slate-700 transition">
+                            <i class="fa-solid fa-cloud-arrow-up text-base text-slate-400 group-hover:text-accent-400 transition"></i>
                         </div>
-                        <p class="text-sm font-semibold text-slate-200">Kéo & thả video vào đây, hoặc <span class="text-accent-400 underline decoration-accent-500/40 decoration-2 underline-offset-2">chọn từ máy tính</span></p>
-                        <p class="text-[11px] text-slate-500 mt-1.5">MP4, MKV, AVI, MOV, WEBM (Hỗ trợ file dung lượng lớn)</p>
+                        <p class="text-xs font-medium text-slate-200">Kéo & thả video vào đây, hoặc <span class="text-accent-400 hover:underline">duyệt từ máy tính</span></p>
+                        <p class="text-[11px] text-slate-500 mt-1 font-mono">MP4, MKV, AVI, MOV, WEBM</p>
                     </div>
 
                     <!-- Progress bar upload file -->
-                    <div id="upload-progress-container" class="hidden space-y-1.5 bg-slate-950/80 p-3 rounded-xl border border-slate-800">
-                        <div class="flex justify-between text-xs text-slate-300 font-medium">
-                            <span id="upload-filename" class="truncate max-w-[200px]">Đang tải lên...</span>
-                            <span id="upload-percent" class="text-accent-400 font-bold font-mono">0%</span>
+                    <div id="upload-progress-container" class="hidden space-y-1.5 bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                        <div class="flex justify-between text-[11px] text-slate-300">
+                            <span id="upload-filename" class="truncate max-w-[200px] font-mono">Đang tải lên...</span>
+                            <span id="upload-percent" class="text-accent-400 font-semibold font-mono">0%</span>
                         </div>
-                        <div class="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
-                            <div id="upload-progress-bar" class="bg-gradient-to-r from-accent-500 to-brand-500 h-2 rounded-full transition-all duration-200" style="width: 0%"></div>
+                        <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden">
+                            <div id="upload-progress-bar" class="bg-accent-600 h-1.5 rounded-full transition-all duration-150" style="width: 0%"></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Cách B: Nhập đường dẫn trên server (Kaggle Dataset) -->
-                <div id="input-section-path" class="hidden space-y-3">
+                <!-- Input Option B: Server Absolute Path -->
+                <div id="input-section-path" class="hidden space-y-2.5">
                     <div class="flex space-x-2">
                         <div class="relative flex-1">
-                            <i class="fa-solid fa-folder-open text-slate-500 absolute left-3 top-2.5 text-xs"></i>
-                            <input type="text" id="dataset-filepath-input" placeholder="/kaggle/input/.../video.mp4 hoặc D:\path\video.mp4" class="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-700/80 rounded-xl text-xs focus:outline-none focus:border-accent-500 text-slate-200 placeholder:text-slate-600 font-mono">
+                            <i class="fa-solid fa-folder-open text-slate-500 absolute left-2.5 top-2.5 text-xs"></i>
+                            <input type="text" id="dataset-filepath-input" placeholder="/kaggle/input/.../video.mp4 hoặc D:\path\video.mp4" class="w-full pl-8 pr-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs focus:outline-none focus:border-accent-500 text-slate-200 placeholder:text-slate-600 font-mono">
                         </div>
-                        <button type="button" onclick="probeVideoPath()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition active:scale-95 shrink-0">
-                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        <button type="button" onclick="probeVideoPath()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition shrink-0 border border-slate-700/80">
+                            <i class="fa-solid fa-magnifying-glass text-xs text-slate-400"></i>
                             <span>Kiểm tra</span>
                         </button>
                     </div>
-                    <p class="text-[11px] text-slate-500">Nhập đường dẫn tuyệt đối của video có sẵn trong Datasets hoặc ổ cứng máy chủ.</p>
+                    <p class="text-[11px] text-slate-500">Đường dẫn tệp video tuyệt đối trên ổ cứng máy chủ hoặc Dataset.</p>
                 </div>
 
-                <!-- Video Metadata Badge Card -->
-                <div id="video-meta-card" class="mt-4 hidden p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+                <!-- Video Metadata Card -->
+                <div id="video-meta-card" class="mt-3.5 hidden p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <div class="flex items-center space-x-3 overflow-hidden">
-                            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-accent-500/20 to-brand-500/20 border border-accent-500/30 flex items-center justify-center shrink-0">
-                                <i class="fa-solid fa-film text-accent-400 text-base"></i>
+                        <div class="flex items-center space-x-2.5 overflow-hidden">
+                            <div class="w-8 h-8 rounded bg-slate-900 border border-slate-800 flex items-center justify-center text-accent-400 shrink-0">
+                                <i class="fa-solid fa-file-video text-xs"></i>
                             </div>
                             <div class="truncate">
-                                <p id="meta-filename" class="font-bold text-slate-200 text-xs truncate">video.mp4</p>
-                                <p class="text-[11px] text-slate-400 font-mono" id="meta-filepath">/path/to/video.mp4</p>
+                                <p id="meta-filename" class="font-medium text-slate-200 text-xs truncate">video.mp4</p>
+                                <p class="text-[10px] text-slate-500 font-mono truncate" id="meta-filepath">/path/to/video.mp4</p>
                             </div>
                         </div>
                         <div class="flex items-center space-x-1">
-                            <button type="button" onclick="previewSourceVideo()" class="text-accent-400 hover:text-accent-300 p-2 rounded-lg hover:bg-slate-800 transition" title="Xem trước video này">
+                            <button type="button" onclick="previewSourceVideo()" class="text-slate-400 hover:text-white p-1.5 rounded hover:bg-slate-800 transition" title="Xem video nguồn">
                                 <i class="fa-solid fa-play text-xs"></i>
                             </button>
-                            <button type="button" onclick="clearSelectedVideo()" class="text-slate-500 hover:text-red-400 p-2 rounded-lg hover:bg-slate-800 transition" title="Xóa video đã chọn">
-                                <i class="fa-solid fa-xmark text-sm"></i>
+                            <button type="button" onclick="clearSelectedVideo()" class="text-slate-400 hover:text-rose-400 p-1.5 rounded hover:bg-slate-800 transition" title="Gỡ bỏ video">
+                                <i class="fa-solid fa-xmark text-xs"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Metadata Chips Grid -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs pt-1">
-                        <div class="p-2 bg-slate-900 rounded-lg border border-slate-800/80">
-                            <span class="text-[10px] text-slate-500 flex items-center justify-center space-x-1 mb-0.5">
-                                <i class="fa-solid fa-expand text-[9px]"></i>
-                                <span>Độ phân giải</span>
-                            </span>
-                            <b id="meta-res" class="text-slate-200 font-mono text-xs">1920×1080</b>
+                    <!-- Metadata Metrics -->
+                    <div class="grid grid-cols-4 gap-1.5 text-center text-xs pt-1 font-mono">
+                        <div class="p-1.5 bg-slate-900/90 rounded border border-slate-800/80">
+                            <span class="text-[9px] text-slate-500 block uppercase">Độ phân giải</span>
+                            <b id="meta-res" class="text-slate-200 text-[11px]">1920×1080</b>
                         </div>
-                        <div class="p-2 bg-slate-900 rounded-lg border border-slate-800/80">
-                            <span class="text-[10px] text-slate-500 flex items-center justify-center space-x-1 mb-0.5">
-                                <i class="fa-solid fa-gauge-simple text-[9px]"></i>
-                                <span>Tốc độ gốc</span>
-                            </span>
-                            <b id="meta-fps" class="text-accent-400 font-mono text-xs">30 FPS</b>
+                        <div class="p-1.5 bg-slate-900/90 rounded border border-slate-800/80">
+                            <span class="text-[9px] text-slate-500 block uppercase">Tốc độ gốc</span>
+                            <b id="meta-fps" class="text-slate-200 text-[11px]">30 FPS</b>
                         </div>
-                        <div class="p-2 bg-slate-900 rounded-lg border border-slate-800/80">
-                            <span class="text-[10px] text-slate-500 flex items-center justify-center space-x-1 mb-0.5">
-                                <i class="fa-solid fa-clock text-[9px]"></i>
-                                <span>Thời lượng</span>
-                            </span>
-                            <b id="meta-dur" class="text-slate-200 font-mono text-xs">0s</b>
+                        <div class="p-1.5 bg-slate-900/90 rounded border border-slate-800/80">
+                            <span class="text-[9px] text-slate-500 block uppercase">Thời lượng</span>
+                            <b id="meta-dur" class="text-slate-200 text-[11px]">0s</b>
                         </div>
-                        <div class="p-2 bg-slate-900 rounded-lg border border-slate-800/80">
-                            <span class="text-[10px] text-slate-500 flex items-center justify-center space-x-1 mb-0.5">
-                                <i class="fa-solid fa-database text-[9px]"></i>
-                                <span>Dung lượng</span>
-                            </span>
-                            <b id="meta-size" class="text-brand-400 font-mono text-xs">0 MB</b>
+                        <div class="p-1.5 bg-slate-900/90 rounded border border-slate-800/80">
+                            <span class="text-[9px] text-slate-500 block uppercase">Dung lượng</span>
+                            <b id="meta-size" class="text-slate-200 text-[11px]">0 MB</b>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Card 2: Chọn Chế độ & Mô hình AI (Chuyên biệt Super-Resolution) -->
-            <div class="glass-panel rounded-2xl p-5 shadow-xl shadow-black/20">
-                <h2 class="text-sm font-bold text-white flex items-center space-x-2.5 mb-4">
-                    <span class="w-6 h-6 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center text-xs font-bold">
-                        <i class="fa-solid fa-brain text-xs"></i>
-                    </span>
-                    <span>2. Chế độ & Mô hình AI Upscaling</span>
+            <!-- Card 2: Thuật toán Super-Resolution (Engine) -->
+            <div class="glass-panel rounded-xl p-4 sm:p-5">
+                <h2 class="text-xs font-semibold text-slate-200 flex items-center space-x-2 mb-3.5">
+                    <span class="w-5 h-5 rounded bg-slate-800 text-slate-300 flex items-center justify-center text-[10px] font-mono font-bold">2</span>
+                    <span class="text-white text-xs uppercase tracking-wide">Thuật toán Super-Resolution</span>
                 </h2>
 
-                <!-- Task Mode Tabs: 2 Chế độ Upscale chính thống -->
-                <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-950 rounded-xl mb-4 border border-slate-800 text-xs font-semibold">
-                    <button type="button" onclick="selectTaskMode('realesrgan')" id="mode-btn-realesrgan" class="py-2.5 rounded-lg bg-accent-600 text-white transition text-center flex flex-col items-center shadow-sm">
-                        <span class="flex items-center space-x-1.5">
-                            <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
-                            <span>Real-ESRGAN</span>
-                        </span>
-                        <span class="text-[9px] opacity-80 font-normal">Deep Learning (Nét cao 2x, 3x, 4x)</span>
+                <!-- Engine Tabs -->
+                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950 rounded-lg mb-3.5 border border-slate-800 text-xs">
+                    <button type="button" onclick="selectTaskMode('realesrgan')" id="mode-btn-realesrgan" class="py-2 px-3 rounded bg-accent-600 text-white font-medium transition text-left">
+                        <span class="block font-semibold text-xs">Real-ESRGAN</span>
+                        <span class="text-[10px] text-blue-100 block opacity-80">Mạng nơ-ron học sâu (2x, 3x, 4x)</span>
                     </button>
-                    <button type="button" onclick="selectTaskMode('libplacebo')" id="mode-btn-libplacebo" class="py-2.5 rounded-lg text-slate-400 hover:text-white transition text-center flex flex-col items-center">
-                        <span class="flex items-center space-x-1.5">
-                            <i class="fa-solid fa-bolt text-xs"></i>
-                            <span>Anime4K (libplacebo)</span>
-                        </span>
-                        <span class="text-[9px] opacity-80 font-normal">GPU Shader (Tốc độ siêu tốc)</span>
+                    <button type="button" onclick="selectTaskMode('libplacebo')" id="mode-btn-libplacebo" class="py-2 px-3 rounded text-slate-400 hover:text-white transition text-left">
+                        <span class="block font-semibold text-xs">Anime4K (libplacebo)</span>
+                        <span class="text-[10px] text-slate-400 block">GPU Shader thời gian thực</span>
                     </button>
                 </div>
 
                 <!-- Group A: Real-ESRGAN Settings -->
-                <div id="group-realesrgan" class="space-y-4">
+                <div id="group-realesrgan" class="space-y-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center justify-between">
+                        <label class="block text-xs font-medium text-slate-300 mb-1 flex items-center justify-between">
                             <span>Mô hình Real-ESRGAN:</span>
-                            <span class="text-[10px] text-accent-400 font-normal">Chuyên Anime & Đời thực</span>
+                            <span class="text-[11px] text-slate-500 font-normal">Hỗ trợ Anime & Phim thực</span>
                         </label>
-                        <select id="realesrgan-model" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-accent-500">
-                            <option value="realesr-animevideov3">realesr-animevideov3 (Anime / Hoạt hình - Nhanh, mượt, đẹp)</option>
-                            <option value="realesrgan-plus-anime">realesrgan-plus-anime (Anime nét cực cao - Chỉ 4x)</option>
-                            <option value="realesrgan-plus">realesrgan-plus (Người thật / Cảnh quay đời thực - 4x)</option>
+                        <select id="realesrgan-model" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-accent-500">
+                            <option value="realesr-animevideov3">realesr-animevideov3 (Anime / Hoạt hình - Nhanh, mượt, 2x/3x/4x)</option>
+                            <option value="realesrgan-plus-anime">realesrgan-plus-anime (Anime nét cao - Cố định 4x)</option>
+                            <option value="realesrgan-plus">realesrgan-plus (Video người thật / Đời thực - Cố định 4x)</option>
                         </select>
                     </div>
                     <div>
-                        <div class="flex justify-between text-xs font-semibold text-slate-300 mb-1.5">
-                            <span>Hệ số phóng to (Scaling Factor):</span>
-                            <span id="scale-badge" class="text-accent-400 font-bold font-mono">4x</span>
+                        <div class="flex justify-between text-xs font-medium text-slate-300 mb-1">
+                            <span>Hệ số phóng đại (Scale):</span>
+                            <span id="scale-badge" class="text-accent-400 font-semibold font-mono">4x</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2">
-                            <button type="button" onclick="setScale(2)" class="scale-btn py-2 rounded-xl border border-slate-800 bg-slate-950 text-xs font-semibold text-slate-300 hover:border-slate-700 transition" data-scale="2">2x</button>
-                            <button type="button" onclick="setScale(3)" class="scale-btn py-2 rounded-xl border border-slate-800 bg-slate-950 text-xs font-semibold text-slate-300 hover:border-slate-700 transition" data-scale="3">3x</button>
-                            <button type="button" onclick="setScale(4)" class="scale-btn py-2 rounded-xl border border-accent-500/80 bg-accent-600/20 text-xs font-bold text-accent-400 transition" data-scale="4">4x (Khuyên dùng)</button>
+                            <button type="button" onclick="setScale(2)" class="scale-btn py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-xs font-medium text-slate-300 hover:border-slate-700 transition" data-scale="2">2x</button>
+                            <button type="button" onclick="setScale(3)" class="scale-btn py-1.5 rounded-lg border border-slate-800 bg-slate-950 text-xs font-medium text-slate-300 hover:border-slate-700 transition" data-scale="3">3x</button>
+                            <button type="button" onclick="setScale(4)" class="scale-btn py-1.5 rounded-lg border border-accent-500/80 bg-accent-600/20 text-xs font-semibold text-accent-400 transition" data-scale="4">4x (Chuẩn)</button>
                         </div>
                     </div>
                 </div>
 
                 <!-- Group B: Anime4K Settings -->
-                <div id="group-libplacebo" class="hidden space-y-4">
+                <div id="group-libplacebo" class="hidden space-y-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Shader Anime4K GLSL:</label>
-                        <select id="anime4k-shader" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-accent-500">
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Shader Anime4K GLSL:</label>
+                        <select id="anime4k-shader" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-accent-500">
                             <option value="anime4k-v4-a">anime4k-v4-a (Tối ưu cho Anime 1080p gốc)</option>
                             <option value="anime4k-v4-b">anime4k-v4-b (Tối ưu cho Anime 720p gốc)</option>
                             <option value="anime4k-v4-c">anime4k-v4-c (Tối ưu cho Anime 480p gốc)</option>
@@ -188,89 +166,87 @@
                             <option value="anime4k-v4.1-gan">anime4k-v4.1-gan (Chất lượng tối đa, chạy chậm hơn)</option>
                         </select>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-2 gap-2.5">
                         <div>
                             <label class="block text-xs text-slate-400 mb-1">Rộng (px):</label>
-                            <input type="number" id="target-width" value="0" placeholder="0 = Tự động" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-200 font-mono">
+                            <input type="number" id="target-width" value="0" placeholder="0 = Tự động" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono">
                         </div>
                         <div>
                             <label class="block text-xs text-slate-400 mb-1">Cao (px):</label>
-                            <input type="number" id="target-height" value="0" placeholder="0 = Tự động" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-200 font-mono">
+                            <input type="number" id="target-height" value="0" placeholder="0 = Tự động" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono">
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Card 3: Cấu hình FFmpeg nén video (Nâng cao) -->
-            <div class="glass-panel rounded-2xl p-5 shadow-xl shadow-black/20">
+            <!-- Card 3: Cấu hình xuất file (FFmpeg Encoder) -->
+            <div class="glass-panel rounded-xl p-4 sm:p-5">
                 <button type="button" onclick="toggleAccordion('encoder-options')" class="w-full flex items-center justify-between text-left group">
-                    <span class="text-sm font-bold text-white flex items-center space-x-2.5">
-                        <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs font-bold">
-                            <i class="fa-solid fa-gears text-xs"></i>
-                        </span>
-                        <span>3. Cấu hình xuất file & FFmpeg (Nâng cao)</span>
+                    <span class="text-xs font-semibold text-slate-200 flex items-center space-x-2">
+                        <span class="w-5 h-5 rounded bg-slate-800 text-slate-300 flex items-center justify-center text-[10px] font-mono font-bold">3</span>
+                        <span class="text-white text-xs uppercase tracking-wide">Cấu hình xuất video (FFmpeg)</span>
                     </span>
                     <i class="fa-solid fa-chevron-down text-slate-400 group-hover:text-white transition-transform text-xs" id="accordion-icon-encoder-options"></i>
                 </button>
 
-                <div id="encoder-options" class="hidden mt-4 pt-4 border-t border-slate-800/80 space-y-4">
-                    <div class="grid grid-cols-2 gap-3">
+                <div id="encoder-options" class="hidden mt-3.5 pt-3.5 border-t border-slate-800 space-y-3.5">
+                    <div class="grid grid-cols-2 gap-2.5">
                         <div>
                             <label class="block text-xs text-slate-400 mb-1">Bộ mã hóa (Codec):</label>
-                            <select id="encoder-codec" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-2 text-xs text-slate-200">
-                                <option value="libx264">libx264 (CPU H.264 - Nét cao nhất)</option>
-                                <option value="h264_nvenc">h264_nvenc (NVIDIA GPU Hardware - Siêu nhanh)</option>
-                                <option value="libx265">libx265 (HEVC - Dung lượng siêu nhẹ)</option>
+                            <select id="encoder-codec" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+                                <option value="libx264">libx264 (H.264 CPU - Tương thích tối đa)</option>
+                                <option value="h264_nvenc">h264_nvenc (NVIDIA GPU - Tốc độ cao)</option>
+                                <option value="libx265">libx265 (HEVC - Dung lượng nhỏ)</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs text-slate-400 mb-1">Tốc độ nén (Preset):</label>
-                            <select id="encoder-preset" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-2 text-xs text-slate-200">
-                                <option value="slow">slow (Tối ưu chất lượng)</option>
-                                <option value="medium">medium (Cân bằng tiêu chuẩn)</option>
-                                <option value="fast">fast (Nhanh hơn)</option>
+                            <label class="block text-xs text-slate-400 mb-1">Preset nén:</label>
+                            <select id="encoder-preset" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+                                <option value="slow">slow (Chất lượng tối ưu)</option>
+                                <option value="medium">medium (Cân bằng chuẩn)</option>
+                                <option value="fast">fast (Nhanh)</option>
                                 <option value="ultrafast">ultrafast (Siêu tốc độ)</option>
                             </select>
                         </div>
                     </div>
 
                     <div>
-                        <div class="flex justify-between text-xs text-slate-300 mb-1.5 font-medium">
-                            <span>Chỉ số chất lượng CRF:</span>
-                            <span id="crf-value-badge" class="text-accent-400 font-bold font-mono">18 (Rất nét)</span>
+                        <div class="flex justify-between text-xs text-slate-300 mb-1">
+                            <span>Chỉ số chất lượng (CRF):</span>
+                            <span id="crf-value-badge" class="text-accent-400 font-semibold font-mono">18</span>
                         </div>
                         <input type="range" id="encoder-crf" min="14" max="28" step="1" value="18" oninput="updateCrfLabel(this.value)" class="w-full cursor-pointer">
-                        <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+                        <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-0.5">
                             <span>14 (Lossless/Nặng)</span>
-                            <span>18 (Chuẩn đẹp)</span>
-                            <span>28 (Nhẹ/Nén sâu)</span>
+                            <span>18 (Chuẩn khuyến nghị)</span>
+                            <span>28 (Nén sâu/Nhẹ)</span>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-2 gap-2.5">
                         <div>
-                            <label class="block text-xs text-slate-400 mb-1">Pixel Format:</label>
-                            <select id="encoder-pixfmt" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-2 text-xs text-slate-200">
-                                <option value="yuv420p">yuv420p (Chuẩn tương thích web/mọi thiết bị)</option>
-                                <option value="auto">auto (Giữ nguyên định dạng gốc)</option>
+                            <label class="block text-xs text-slate-400 mb-1">Định dạng màu (Pixel Format):</label>
+                            <select id="encoder-pixfmt" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+                                <option value="yuv420p">yuv420p (Chuẩn web & màn hình phổ thông)</option>
+                                <option value="auto">auto (Giữ nguyên gốc)</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-xs text-slate-400 mb-1">Bitrate (0 = dùng CRF):</label>
-                            <input type="number" id="encoder-bitrate" value="0" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-2 text-xs text-slate-200 font-mono">
+                            <input type="number" id="encoder-bitrate" value="0" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono">
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Action Control Buttons -->
-            <div class="flex space-x-3 pt-1">
-                <button type="button" id="btn-start" onclick="startProcessing()" class="flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-brand-600 via-accent-600 to-accent-500 hover:from-brand-500 hover:to-accent-400 text-white font-extrabold text-sm shadow-xl shadow-brand-500/20 flex items-center justify-center space-x-2.5 transition-all duration-200 active:scale-[0.98]">
-                    <i class="fa-solid fa-play text-sm"></i>
+            <div class="flex space-x-2.5 pt-1">
+                <button type="button" id="btn-start" onclick="startProcessing()" class="flex-1 py-3 px-5 rounded-lg bg-accent-600 hover:bg-accent-500 text-white font-semibold text-xs tracking-wide flex items-center justify-center space-x-2 transition shadow-sm active:scale-[0.99]">
+                    <i class="fa-solid fa-play text-xs"></i>
                     <span>BẮT ĐẦU XỬ LÝ (Ctrl+Enter)</span>
                 </button>
-                <button type="button" id="btn-abort" onclick="abortProcessing()" disabled class="py-4 px-6 rounded-2xl bg-slate-800 text-slate-500 font-bold text-sm flex items-center justify-center space-x-2 transition cursor-not-allowed shrink-0">
-                    <i class="fa-solid fa-stop text-sm"></i>
+                <button type="button" id="btn-abort" onclick="abortProcessing()" disabled class="py-3 px-5 rounded-lg bg-slate-800 text-slate-500 font-medium text-xs flex items-center justify-center space-x-2 transition cursor-not-allowed shrink-0 border border-slate-700/60">
+                    <i class="fa-solid fa-stop text-xs"></i>
                     <span>Dừng</span>
                 </button>
             </div>
@@ -278,110 +254,98 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- CỘT PHẢI: TIẾN TRÌNH & KẾT QUẢ (7 Columns) -->
+        <!-- RIGHT COLUMN: QUEUE & INSPECTOR (7 Cols)   -->
         <!-- ========================================== -->
-        <div class="lg:col-span-7 space-y-5">
+        <div class="lg:col-span-7 space-y-4">
 
-            <!-- Card 4: Tiến độ thời gian thực -->
-            <div class="glass-panel rounded-2xl p-5 shadow-xl shadow-black/20">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-sm font-bold text-white flex items-center space-x-2">
-                        <i class="fa-solid fa-gauge-high text-accent-400 text-sm"></i>
-                        <span>Tiến độ xử lý thời gian thực</span>
+            <!-- Card 4: Tiến trình xử lý (Render Queue) -->
+            <div class="glass-panel rounded-xl p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-3.5">
+                    <h2 class="text-xs font-semibold text-slate-200 flex items-center space-x-2">
+                        <i class="fa-solid fa-chart-simple text-slate-400 text-xs"></i>
+                        <span class="text-white text-xs uppercase tracking-wide">Tiến trình xử lý</span>
                     </h2>
-                    <span id="progress-percent-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-slate-300 font-mono">0.0%</span>
+                    <span id="progress-percent-badge" class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300 font-mono">0.0%</span>
                 </div>
 
-                <!-- Main Progress Bar -->
-                <div class="space-y-2 mb-4">
-                    <div class="w-full bg-slate-950 rounded-full h-4 p-0.5 border border-slate-800 overflow-hidden shadow-inner">
-                        <div id="main-progress-bar" class="h-full rounded-full bg-gradient-to-r from-accent-500 via-brand-500 to-accent-400 transition-all duration-300 progress-glow" style="width: 0%"></div>
+                <!-- Progress Bar -->
+                <div class="mb-3.5">
+                    <div class="w-full bg-slate-950 rounded-full h-2.5 border border-slate-800 overflow-hidden">
+                        <div id="main-progress-bar" class="h-full rounded-full bg-accent-500 transition-all duration-200" style="width: 0%"></div>
                     </div>
                 </div>
 
                 <!-- Metrics Grid -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
-                    <div class="p-3 bg-slate-950/80 border border-slate-800 rounded-xl">
-                        <span class="text-slate-500 block text-[10px] font-sans font-bold uppercase tracking-wider flex items-center space-x-1">
-                            <i class="fa-solid fa-layer-group text-[9px]"></i>
-                            <span>Khung hình</span>
-                        </span>
-                        <span id="stat-frames" class="font-bold text-slate-200 text-sm mt-0.5 block">0 / 0</span>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+                    <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-lg">
+                        <span class="text-slate-500 block text-[10px] font-sans font-medium uppercase">Khung hình</span>
+                        <span id="stat-frames" class="font-semibold text-slate-200 text-xs mt-0.5 block truncate">0 / 0</span>
                     </div>
-                    <div class="p-3 bg-slate-950/80 border border-slate-800 rounded-xl">
-                        <span class="text-slate-500 block text-[10px] font-sans font-bold uppercase tracking-wider flex items-center space-x-1">
-                            <i class="fa-solid fa-bolt text-[9px]"></i>
-                            <span>Tốc độ render</span>
-                        </span>
-                        <span id="stat-fps" class="font-bold text-accent-400 text-sm mt-0.5 block">0.0 FPS</span>
+                    <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-lg">
+                        <span class="text-slate-500 block text-[10px] font-sans font-medium uppercase">Tốc độ render</span>
+                        <span id="stat-fps" class="font-semibold text-slate-200 text-xs mt-0.5 block truncate">0.0 FPS</span>
                     </div>
-                    <div class="p-3 bg-slate-950/80 border border-slate-800 rounded-xl">
-                        <span class="text-slate-500 block text-[10px] font-sans font-bold uppercase tracking-wider flex items-center space-x-1">
-                            <i class="fa-solid fa-stopwatch text-[9px]"></i>
-                            <span>Thời gian chạy</span>
-                        </span>
-                        <span id="stat-elapsed" class="font-bold text-slate-200 text-sm mt-0.5 block">00:00:00</span>
+                    <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-lg">
+                        <span class="text-slate-500 block text-[10px] font-sans font-medium uppercase">Thời gian chạy</span>
+                        <span id="stat-elapsed" class="font-semibold text-slate-200 text-xs mt-0.5 block truncate">00:00:00</span>
                     </div>
-                    <div class="p-3 bg-slate-950/80 border border-slate-800 rounded-xl">
-                        <span class="text-slate-500 block text-[10px] font-sans font-bold uppercase tracking-wider flex items-center space-x-1">
-                            <i class="fa-solid fa-hourglass-half text-[9px]"></i>
-                            <span>Ước tính còn lại</span>
-                        </span>
-                        <span id="stat-remaining" class="font-bold text-amber-400 text-sm mt-0.5 block">00:00:00</span>
+                    <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-lg">
+                        <span class="text-slate-500 block text-[10px] font-sans font-medium uppercase">Ước tính còn lại</span>
+                        <span id="stat-remaining" class="font-semibold text-slate-200 text-xs mt-0.5 block truncate">00:00:00</span>
                     </div>
                 </div>
 
                 <!-- Status Banner Message -->
-                <div id="status-banner" class="mt-4 p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400 flex items-center space-x-2.5">
-                    <i class="fa-solid fa-circle-info text-slate-500 shrink-0 text-sm"></i>
-                    <span id="status-banner-text" class="truncate">Sẵn sàng. Chọn video và bấm "BẮT ĐẦU XỬ LÝ".</span>
+                <div id="status-banner" class="mt-3 p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-400 flex items-center space-x-2">
+                    <i class="fa-solid fa-circle-info text-slate-500 shrink-0 text-xs"></i>
+                    <span id="status-banner-text" class="truncate font-sans">Sẵn sàng. Chọn video và bấm "BẮT ĐẦU XỬ LÝ".</span>
                 </div>
             </div>
 
-            <!-- Card 5: Trình phát Video & So sánh Kết quả -->
-            <div class="glass-panel rounded-2xl p-5 shadow-xl shadow-black/20 space-y-4">
+            <!-- Card 5: Màn hình kiểm tra & Kết quả (Inspector & Output) -->
+            <div class="glass-panel rounded-xl p-4 sm:p-5 space-y-3.5">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-3">
-                        <h2 class="text-sm font-bold text-white flex items-center space-x-2">
-                            <i class="fa-solid fa-circle-play text-brand-400 text-sm"></i>
-                            <span>Xem trước & Kết quả</span>
+                        <h2 class="text-xs font-semibold text-slate-200 flex items-center space-x-2">
+                            <i class="fa-solid fa-desktop text-slate-400 text-xs"></i>
+                            <span class="text-white text-xs uppercase tracking-wide">Màn hình kiểm tra</span>
                         </h2>
                         <!-- Tabs switch between output & source -->
-                        <div id="player-tab-group" class="hidden flex bg-slate-950 p-0.5 rounded-lg text-[11px] font-semibold border border-slate-800">
-                            <button type="button" id="tab-player-output" onclick="switchPlayerTab('output')" class="px-2.5 py-1 rounded-md bg-brand-600 text-white transition">Video Đã Xử Lý</button>
-                            <button type="button" id="tab-player-input" onclick="switchPlayerTab('input')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">Video Gốc</button>
+                        <div id="player-tab-group" class="hidden flex bg-slate-950 p-0.5 rounded text-[11px] font-medium border border-slate-800">
+                            <button type="button" id="tab-player-output" onclick="switchPlayerTab('output')" class="px-2 py-0.5 rounded bg-accent-600 text-white transition">Video kết quả</button>
+                            <button type="button" id="tab-player-input" onclick="switchPlayerTab('input')" class="px-2 py-0.5 rounded text-slate-400 hover:text-white transition">Video nguồn</button>
                         </div>
                     </div>
                     
                     <!-- Download button -->
-                    <a id="btn-download-video" href="#" download class="hidden px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-500 hover:to-accent-500 text-white text-xs font-bold items-center space-x-1.5 shadow-md shadow-brand-500/20 transition active:scale-95">
-                        <i class="fa-solid fa-download text-xs"></i>
-                        <span>Tải video về</span>
+                    <a id="btn-download-video" href="#" download class="hidden px-3 py-1 rounded bg-slate-800 hover:bg-slate-750 text-white text-xs font-medium items-center space-x-1.5 transition border border-slate-700/80">
+                        <i class="fa-solid fa-download text-xs text-slate-400"></i>
+                        <span>Tải về</span>
                     </a>
                 </div>
 
                 <!-- HTML5 Video Player Container -->
-                <div class="relative bg-black rounded-xl overflow-hidden aspect-video border border-slate-800/80 flex items-center justify-center shadow-inner">
+                <div class="relative bg-black rounded-lg overflow-hidden aspect-video border border-slate-800 flex items-center justify-center">
                     <video id="result-video-player" controls class="w-full h-full object-contain hidden"></video>
-                    <div id="video-placeholder" class="text-center p-6 space-y-2 text-slate-600">
-                        <div class="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto text-slate-500">
-                            <i class="fa-solid fa-film text-xl"></i>
+                    <div id="video-placeholder" class="text-center p-6 space-y-2 text-slate-500">
+                        <div class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto text-slate-500">
+                            <i class="fa-solid fa-film text-base"></i>
                         </div>
-                        <p class="text-xs font-medium">Video sau khi xử lý sẽ xuất hiện tại đây</p>
-                        <p class="text-[11px] text-slate-700">Hỗ trợ phát trực tiếp & tải về ở định dạng chuẩn MP4</p>
+                        <p class="text-xs font-medium text-slate-400">Video sau khi xử lý sẽ hiển thị tại đây</p>
+                        <p class="text-[11px] text-slate-600 font-mono">Định dạng phát trực tiếp MP4 / H.264</p>
                     </div>
                 </div>
 
                 <!-- Comparison Summary Card -->
-                <div id="comparison-card" class="hidden p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800/60">
-                            <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Video Gốc (Trước)</span>
-                            <p class="font-bold font-mono mt-1 text-slate-300 text-xs" id="cmp-before">720p &bull; 15 MB</p>
+                <div id="comparison-card" class="hidden p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-2.5 bg-slate-900 rounded border border-slate-800">
+                            <span class="text-[10px] text-slate-500 uppercase font-medium">Video nguồn (Gốc)</span>
+                            <p class="font-semibold font-mono mt-0.5 text-slate-300 text-xs" id="cmp-before">720p &bull; 15 MB</p>
                         </div>
-                        <div class="p-2.5 bg-emerald-950/30 rounded-lg border border-emerald-900/40">
-                            <span class="text-[10px] text-emerald-400 uppercase font-bold tracking-wider">Sau khi Upscale (Kết quả)</span>
-                            <p class="font-bold font-mono mt-1 text-emerald-300 text-xs" id="cmp-after">4K UHD &bull; 48 MB</p>
+                        <div class="p-2.5 bg-slate-900 rounded border border-slate-800">
+                            <span class="text-[10px] text-accent-400 uppercase font-medium">Video sau xử lý</span>
+                            <p class="font-semibold font-mono mt-0.5 text-white text-xs" id="cmp-after">4K UHD &bull; 48 MB</p>
                         </div>
                     </div>
                 </div>
@@ -394,106 +358,88 @@
 </div>
 
 <!-- ========================================== -->
-<!-- MODAL: THÔNG TIN PHẦN CỨNG & GPU          -->
+<!-- MODAL: THÔNG SỐ PHẦN CỨNG & GPU            -->
 <!-- ========================================== -->
-<div id="system-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="glass-panel bg-slate-900/95 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+<div id="system-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl max-w-lg w-full p-5 shadow-2xl space-y-4">
         
         <!-- Header -->
-        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
             <div class="flex items-center space-x-2.5">
-                <div class="w-9 h-9 rounded-xl bg-accent-500/15 border border-accent-500/30 flex items-center justify-center text-accent-400">
-                    <i class="fa-solid fa-microchip text-base"></i>
+                <div class="w-8 h-8 rounded bg-slate-800 border border-slate-700/80 flex items-center justify-center text-slate-300">
+                    <i class="fa-solid fa-microchip text-sm"></i>
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-white">Thông số Card đồ họa NVIDIA</h3>
+                    <h3 class="text-xs font-semibold text-white uppercase tracking-wide">Thông số Card đồ họa</h3>
                     <div class="flex items-center space-x-1.5 mt-0.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span class="text-[11px] text-emerald-400 font-medium" id="modal-gpu-status-text">Đang hoạt động</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        <span class="text-[11px] text-slate-400 font-mono" id="modal-gpu-status-text">Đang hoạt động</span>
                     </div>
                 </div>
             </div>
-            <button onclick="closeSystemModal()" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800 transition">
+            <button onclick="closeSystemModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
         </div>
 
         <!-- Metric Cards Grid -->
-        <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
             
             <!-- GPU Name -->
-            <div class="p-3.5 bg-slate-950/80 rounded-xl border border-slate-800/80">
-                <div class="flex items-center space-x-1.5 text-slate-400 mb-1">
-                    <i class="fa-solid fa-server text-brand-400 text-xs"></i>
-                    <span class="text-[11px] font-medium">Model GPU</span>
-                </div>
-                <b id="modal-gpu-name" class="text-white text-sm block truncate font-semibold">Tesla T4</b>
+            <div class="p-2.5 bg-slate-950 rounded-lg border border-slate-800">
+                <span class="text-[10px] text-slate-500 block uppercase">Thiết bị</span>
+                <b id="modal-gpu-name" class="text-white text-xs block truncate font-medium mt-0.5">NVIDIA GPU</b>
             </div>
 
             <!-- Driver Version -->
-            <div class="p-3.5 bg-slate-950/80 rounded-xl border border-slate-800/80">
-                <div class="flex items-center space-x-1.5 text-slate-400 mb-1">
-                    <i class="fa-solid fa-shield-halved text-accent-400 text-xs"></i>
-                    <span class="text-[11px] font-medium">Driver Version</span>
-                </div>
-                <b id="modal-gpu-driver" class="text-white text-sm block font-mono">N/A</b>
+            <div class="p-2.5 bg-slate-950 rounded-lg border border-slate-800">
+                <span class="text-[10px] text-slate-500 block uppercase">Driver Version</span>
+                <b id="modal-gpu-driver" class="text-slate-200 text-xs block font-mono mt-0.5">N/A</b>
             </div>
 
             <!-- Temperature -->
-            <div class="p-3.5 bg-slate-950/80 rounded-xl border border-slate-800/80">
-                <div class="flex items-center space-x-1.5 text-slate-400 mb-1">
-                    <i class="fa-solid fa-temperature-half text-amber-400 text-xs"></i>
-                    <span class="text-[11px] font-medium">Nhiệt độ GPU</span>
-                </div>
-                <b id="modal-gpu-temp" class="text-amber-400 text-sm block font-mono">-- °C</b>
+            <div class="p-2.5 bg-slate-950 rounded-lg border border-slate-800">
+                <span class="text-[10px] text-slate-500 block uppercase">Nhiệt độ</span>
+                <b id="modal-gpu-temp" class="text-slate-200 text-xs block font-mono mt-0.5">-- °C</b>
             </div>
 
             <!-- GPU Utilization -->
-            <div class="p-3.5 bg-slate-950/80 rounded-xl border border-slate-800/80">
-                <div class="flex items-center space-x-1.5 text-slate-400 mb-1">
-                    <i class="fa-solid fa-gauge-high text-cyan-400 text-xs"></i>
-                    <span class="text-[11px] font-medium">Mức tải GPU</span>
-                </div>
-                <b id="modal-gpu-util" class="text-cyan-400 text-sm block font-mono">0%</b>
+            <div class="p-2.5 bg-slate-950 rounded-lg border border-slate-800">
+                <span class="text-[10px] text-slate-500 block uppercase">Mức tải GPU</span>
+                <b id="modal-gpu-util" class="text-slate-200 text-xs block font-mono mt-0.5">0%</b>
             </div>
 
             <!-- Power Draw -->
-            <div class="p-3.5 bg-slate-950/80 rounded-xl border border-slate-800/80">
-                <div class="flex items-center space-x-1.5 text-slate-400 mb-1">
-                    <i class="fa-solid fa-bolt text-yellow-400 text-xs"></i>
-                    <span class="text-[11px] font-medium">Điện năng tiêu thụ</span>
-                </div>
-                <b id="modal-gpu-power" class="text-slate-200 text-sm block font-mono">-- W</b>
+            <div class="p-2.5 bg-slate-950 rounded-lg border border-slate-800">
+                <span class="text-[10px] text-slate-500 block uppercase">Điện năng</span>
+                <b id="modal-gpu-power" class="text-slate-200 text-xs block font-mono mt-0.5">-- W</b>
             </div>
 
             <!-- VRAM Summary -->
-            <div class="p-3.5 bg-slate-950/80 rounded-xl border border-slate-800/80">
-                <div class="flex items-center justify-between text-slate-400 mb-1">
-                    <div class="flex items-center space-x-1.5">
-                        <i class="fa-solid fa-hard-drive text-accent-400 text-xs"></i>
-                        <span class="text-[11px] font-medium">Bộ nhớ VRAM</span>
-                    </div>
-                    <span id="modal-gpu-vram-pct" class="text-[10px] text-accent-400 font-bold font-mono">0%</span>
+            <div class="p-2.5 bg-slate-950 rounded-lg border border-slate-800">
+                <div class="flex items-center justify-between text-slate-500 mb-0.5">
+                    <span class="text-[10px] uppercase">Bộ nhớ VRAM</span>
+                    <span id="modal-gpu-vram-pct" class="text-[10px] text-slate-400 font-mono">0%</span>
                 </div>
-                <b id="modal-gpu-vram" class="text-accent-400 text-xs block font-mono truncate">0 MB / 15360 MB</b>
+                <b id="modal-gpu-vram" class="text-slate-200 text-xs block font-mono truncate">0 MB / 15360 MB</b>
                 
                 <!-- Mini Progress Bar VRAM -->
-                <div class="w-full bg-slate-900 rounded-full h-1.5 mt-2 overflow-hidden border border-slate-800">
-                    <div id="modal-gpu-vram-bar" class="bg-gradient-to-r from-accent-500 to-brand-500 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                <div class="w-full bg-slate-900 rounded-full h-1 mt-1.5 overflow-hidden">
+                    <div id="modal-gpu-vram-bar" class="bg-accent-500 h-1 rounded-full transition-all duration-200" style="width: 0%"></div>
                 </div>
             </div>
 
         </div>
 
         <!-- Footer -->
-        <div class="flex items-center justify-between pt-3 border-t border-slate-800/80">
-            <span class="text-[11px] text-slate-500">Tự động cập nhật mỗi khi mở</span>
+        <div class="flex items-center justify-between pt-2.5 border-t border-slate-800">
+            <span class="text-[10px] text-slate-500 font-mono">Trạng thái thời gian thực</span>
             <div class="flex items-center space-x-2">
-                <button onclick="fetchGpuStatus()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition active:scale-95">
-                    <i class="fa-solid fa-rotate-right text-xs"></i>
+                <button onclick="fetchGpuStatus()" class="px-3 py-1 bg-slate-800 hover:bg-slate-750 text-slate-200 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition border border-slate-700/80">
+                    <i class="fa-solid fa-rotate-right text-xs text-slate-400"></i>
                     <span>Làm mới</span>
                 </button>
-                <button onclick="closeSystemModal()" class="px-3.5 py-1.5 bg-accent-600 hover:bg-accent-500 text-white rounded-xl text-xs font-semibold transition active:scale-95">
+                <button onclick="closeSystemModal()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-medium transition border border-slate-700/80">
                     Đóng
                 </button>
             </div>
