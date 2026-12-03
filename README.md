@@ -56,8 +56,7 @@
 - **Trình phát video so sánh**: Phát video trực tiếp trên trình duyệt, chuyển đổi linh hoạt giữa video gốc và video sau khi upscale, tích hợp nút tải video thành phẩm.
 - **Giám sát phần cứng**: Hiển thị trạng thái hoạt động của GPU NVIDIA (VRAM sử dụng/tổng dung lượng, nhiệt độ, công suất, % sử dụng), Vulkan API và dung lượng ổ cứng khả dụng.
 
-### 🔒 An toàn & Thao tác nhanh
-- **Bảo mật phiên làm việc**: Tự động sinh mật khẩu ngẫu nhiên 20 ký tự in trong console khi server khởi chạy; xác thực qua Signed Cookie (HMAC-SHA256, `HttpOnly`, hết hạn sau 12h).
+### ⚡ Thao tác nhanh
 - **Phím tắt nhanh**: Nhấn `Ctrl + Enter` để bắt đầu xử lý ngay.
 
 ---
@@ -134,16 +133,8 @@ python -m pip install -r requirements.txt
 python run.py --host 127.0.0.1 --port 7860
 ```
 
-### 2. Đăng nhập vào giao diện Web
-1. Mở trình duyệt và truy cập: [http://127.0.0.1:7860](http://127.0.0.1:7860).
-2. Kiểm tra cửa sổ dòng lệnh Terminal nơi đang chạy server, tìm đoạn thông báo:
-   ```text
-   =================================================================
-   🔐 Mật khẩu đăng nhập Video2X (chỉ dùng cho lần chạy này):
-      AbCdEf123456XyZ98760
-   =================================================================
-   ```
-3. Sao chép mật khẩu 20 ký tự này dán vào màn hình đăng nhập để vào giao diện quản lý.
+### 2. Truy cập giao diện Web
+Mở trình duyệt và truy cập trực tiếp tại: [http://127.0.0.1:7860](http://127.0.0.1:7860).
 
 ---
 
@@ -167,7 +158,7 @@ Runner `run.py` hỗ trợ các tùy chọn cấu hình linh hoạt:
 | :--- | :---: | :--- |
 | `--host` | `0.0.0.0` | Địa chỉ IP máy chủ lắng nghe. Dùng `127.0.0.1` nếu chỉ muốn truy cập cục bộ trên máy. |
 | `--port` | `7860` | Cổng mạng HTTP của ứng dụng. |
-| `--reload` | Tắt (`False`) | Bật chế độ tự động reload server khi chỉnh sửa code trong quá trình phát triển (mỗi lần reload sẽ sinh mật khẩu mới). |
+| `--reload` | Tắt (`False`) | Bật chế độ tự động reload server khi chỉnh sửa code trong quá trình phát triển. |
 
 Ví dụ mở cổng công khai trên mạng LAN nội bộ:
 ```bash
@@ -183,10 +174,8 @@ Dự án được xây dựng theo mô hình kiến trúc chuẩn **MVC (Model -
 ```text
 VIDEO2X/
 ├── app/
-│   ├── auth.py                  # Middleware xác thực session, ký mã HMAC-SHA256
-│   ├── main.py                  # Khởi tạo FastAPI app, lifespan sinh mật khẩu & đăng ký router
+│   ├── main.py                  # Khởi tạo FastAPI app & đăng ký router
 │   ├── controllers/             # Tầng Controllers tiếp nhận & điều phối Request
-│   │   ├── auth_controller.py   # Xử lý đăng nhập / đăng xuất
 │   │   ├── home_controller.py   # Render giao diện trang chủ index
 │   │   ├── video_controller.py  # Xử lý Upload, ffprobe metadata, video streaming & download
 │   │   ├── task_controller.py   # Bắt đầu/hủy tác vụ, broadcast Server-Sent Events (SSE)
@@ -200,7 +189,7 @@ VIDEO2X/
 │   │   └── video2x_service.py   # Tạo lệnh video2x CLI, theo dõi tiến trình & parse SSE log
 │   └── views/                   # Tầng Views hiển thị giao diện người dùng
 │       ├── static/              # CSS tùy biến & Client Javascript
-│       └── templates/           # Jinja2 Templates (base.html, index.html, login.html)
+│       └── templates/           # Jinja2 Templates (base.html, index.html)
 ├── workspace/                   # Thư mục lưu trữ video mặc định khi chạy cục bộ
 │   ├── input/                   # Chứa video tải lên từ máy tính
 │   └── output/                  # Chứa video thành phẩm đã xử lý
@@ -214,10 +203,7 @@ VIDEO2X/
 
 ## ❓ Xử lý sự cố thường gặp (Troubleshooting)
 
-### 1. Không tìm thấy mật khẩu đăng nhập ở đâu?
-Mật khẩu gồm 20 ký tự được tự động sinh ngẫu nhiên và in trực tiếp ra cửa sổ dòng lệnh Terminal ngay khi server FastAPI bắt đầu khởi chạy. Nếu bạn khởi động lại server hoặc kích hoạt chế độ `--reload`, mật khẩu mới sẽ được tạo thay thế.
-
-### 2. Báo lỗi `Không tìm thấy lệnh 'video2x'` hoặc `'ffmpeg'`
+### 1. Báo lỗi `Không tìm thấy lệnh 'video2x'` hoặc `'ffmpeg'`
 Hãy kiểm tra xem bạn đã cài đặt Video2X CLI và FFmpeg vào máy hay chưa. Mở terminal mới và gõ thử:
 ```bash
 video2x --version
@@ -225,7 +211,7 @@ ffmpeg -version
 ```
 Nếu lệnh không nhận diện được, hãy thêm thư mục chứa file binary của các chương trình này vào biến môi trường hệ thống (`PATH`).
 
-### 3. Lỗi Vulkan: `Failed to create Vulkan instance` (thường gặp trên Linux/Kaggle)
+### 2. Lỗi Vulkan: `Failed to create Vulkan instance` (thường gặp trên Linux/Kaggle)
 Nguyên nhân do môi trường thiếu thư viện đồ họa Vulkan NVIDIA tương ứng với driver hiện tại. Trên Linux/Kaggle, hãy cài đặt gói `libnvidia-gl-<phiên_bản_driver>` tương ứng:
 ```bash
 # Kiểm tra phiên bản driver từ nvidia-smi, ví dụ bản 535:
@@ -233,7 +219,7 @@ sudo apt-get install -y libnvidia-gl-535
 ```
 Dự án đã tích hợp tính năng tự động phát hiện và sinh file cấu hình `/usr/share/vulkan/icd.d/nvidia_icd.json` trong `run.py`.
 
-### 4. Thông báo `Exit code: 139 / Segmentation fault` sau khi xử lý xong
+### 3. Thông báo `Exit code: 139 / Segmentation fault` sau khi xử lý xong
 Nếu trong log bạn thấy thông báo:
 ```text
 Video processed successfully
@@ -242,7 +228,7 @@ Segmentation fault (core dumped)
 ```
 Bạn hoàn toàn có thể yên tâm: **Video đã được xử lý thành công 100% và file kết quả đã được lưu hoàn tất**. Hiện tượng mã thoát 139 (SIGSEGV) xuất hiện là do thư viện Vulkan driver giải phóng tài nguyên đồ họa lúc kết thúc tiến trình C++, ứng dụng Web UI đã được thiết kế để nhận diện và xác thực file video thành phẩm thay vì chỉ dựa vào mã thoát.
 
-### 5. Video sau khi tải về không phát được trên trình duyệt
+### 4. Video sau khi tải về không phát được trên trình duyệt
 Một số trình duyệt không hỗ trợ trực tiếp các codec nâng cao như H.265 (HEVC) hoặc profile nén 10-bit nếu thiếu bộ giải mã phần cứng. Trong phần cài đặt nâng cao của ứng dụng, hãy chọn **Bộ mã hóa là `libx264`** và **Pixel format là `yuv420p`** để đảm bảo tương thích hoàn hảo nhất.
 
 ---

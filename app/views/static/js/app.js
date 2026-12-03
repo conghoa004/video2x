@@ -228,9 +228,6 @@ function uploadFile(file) {
             } catch (err) {
                 alert("Lỗi đọc dữ liệu video từ phản hồi máy chủ: " + err.message);
             }
-        } else if (xhr.status === 401) {
-            alert("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!");
-            window.location.href = "/login";
         } else {
             let msg = xhr.responseText;
             try {
