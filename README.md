@@ -56,9 +56,8 @@
 - **Trình phát video so sánh**: Phát video trực tiếp trên trình duyệt, chuyển đổi linh hoạt giữa video gốc và video sau khi upscale, tích hợp nút tải video thành phẩm.
 - **Giám sát phần cứng**: Hiển thị trạng thái hoạt động của GPU NVIDIA (VRAM sử dụng/tổng dung lượng, nhiệt độ, công suất, % sử dụng), Vulkan API và dung lượng ổ cứng khả dụng.
 
-### 🔒 An toàn & Truy cập từ xa dễ dàng
+### 🔒 An toàn & Thao tác nhanh
 - **Bảo mật phiên làm việc**: Tự động sinh mật khẩu ngẫu nhiên 20 ký tự in trong console khi server khởi chạy; xác thực qua Signed Cookie (HMAC-SHA256, `HttpOnly`, hết hạn sau 12h).
-- **Cloudflare Tunnel tích hợp sẵn**: Khởi tạo link HTTPS công khai miễn phí chỉ với flag `--share` (tự động kích hoạt khi chạy trên môi trường Kaggle).
 - **Phím tắt nhanh**: Nhấn `Ctrl + Enter` để bắt đầu xử lý ngay.
 
 ---
@@ -156,13 +155,7 @@ Nếu không có GPU rời đủ mạnh trên máy tính cá nhân, bạn có th
 2. Trong phần cài đặt của Notebook (bên phải):
    - **Accelerator**: Chọn **GPU T4 x2** (hoặc GPU P100).
    - **Internet**: Bật sang **ON** (bắt buộc).
-3. Chạy các bước trong notebook:
-   - Cài đặt tự động Video2X v6.2.0, PPA FFmpeg 7 và thư viện NVIDIA Vulkan (`libnvidia-gl-*`).
-   - Khởi chạy Web UI kèm tham số chia sẻ qua Cloudflare Tunnel:
-     ```bash
-     python run.py --port 7860 --share
-     ```
-4. Terminal sẽ tự động in đường dẫn HTTPS công khai có đuôi `.trycloudflare.com` cùng mật khẩu đăng nhập ngẫu nhiên. Bạn có thể mở link này trên điện thoại hoặc máy tính bất kỳ để điều khiển.
+3. Chạy lần lượt các cell trong notebook để cài đặt tự động Video2X v6.2.0, PPA FFmpeg 7, thư viện NVIDIA Vulkan (`libnvidia-gl-*`) và thực thi upscale video trực tiếp trên GPU của Kaggle.
 
 ---
 
@@ -174,7 +167,6 @@ Runner `run.py` hỗ trợ các tùy chọn cấu hình linh hoạt:
 | :--- | :---: | :--- |
 | `--host` | `0.0.0.0` | Địa chỉ IP máy chủ lắng nghe. Dùng `127.0.0.1` nếu chỉ muốn truy cập cục bộ trên máy. |
 | `--port` | `7860` | Cổng mạng HTTP của ứng dụng. |
-| `--share` | Tắt (`False`) | Tự động tải `cloudflared` và tạo link HTTPS công khai (luôn tự kích hoạt nếu chạy trong môi trường Kaggle). |
 | `--reload` | Tắt (`False`) | Bật chế độ tự động reload server khi chỉnh sửa code trong quá trình phát triển (mỗi lần reload sẽ sinh mật khẩu mới). |
 
 Ví dụ mở cổng công khai trên mạng LAN nội bộ:
@@ -213,7 +205,7 @@ VIDEO2X/
 │   ├── input/                   # Chứa video tải lên từ máy tính
 │   └── output/                  # Chứa video thành phẩm đã xử lý
 ├── requirements.txt             # Danh sách thư viện Python phụ thuộc
-├── run.py                       # CLI Runner điều khiển môi trường Vulkan & Cloudflare Tunnel
+├── run.py                       # CLI Runner khởi chạy server & thiết lập môi trường Vulkan
 ├── video2x-kaggle.ipynb         # Jupyter Notebook tối ưu cho môi trường Kaggle GPU
 └── README.md                    # Tài liệu hướng dẫn sử dụng dự án
 ```

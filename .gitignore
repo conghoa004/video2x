@@ -50,11 +50,6 @@ tmp/
 *.ts
 !app/views/static/**
 
-# Cloudflare Tunnel binaries (downloaded by run.py)
-cloudflared
-cloudflared.exe
-cloudflared-*
-
 # Jupyter / IPython checkpoints
 .ipynb_checkpoints/
 */.ipynb_checkpoints/*
