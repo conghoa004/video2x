@@ -29,7 +29,7 @@ def configure_vulkan_environment():
 def main():
     configure_vulkan_environment()
     parser = argparse.ArgumentParser(description="Khởi chạy Video2X FastAPI Web UI")
-    parser.add_argument("--host", type=str, default="0.0.0.0", help="Địa chỉ host lắng nghe (mặc định: 0.0.0.0)")
+    parser.add_argument("--host", type=str, default="127.0.0.1", help="Địa chỉ host lắng nghe (mặc định: 0.0.0.0)")
     parser.add_argument("--port", type=int, default=7860, help="Cổng máy chủ (mặc định: 7860)")
     parser.add_argument("--reload", action="store_true", help="Chế độ Auto-Reload khi phát triển")
     args = parser.parse_args()
